@@ -3355,7 +3355,7 @@ const CARD_DB = {
   TECHAMI:        { name:"大漁 テチャミー", type:"creature", cost:4, power:150, civilization:CIV.SHINKAI, text:"・出た時、相手のコストを2以下のcrを2体まで選び、手札に戻す。" },
   KOTONARI:       { name:"採掘者 コトナリ", type:"creature", cost:5, power:200, civilization:CIV.SHINKAI, text:"・出た時、山札の上から4枚見る。その中にある「火属性」「木属性」を1枚ずつ手札に加え、山札をシャッフルする。" },
   SUIRYU_SCREW:   { name:"スイリュー・スクリュー", type:"spell", cost:8, civilization:CIV.SHINKAI, text:"・お互いのcrを全て手札に戻す。" },
-  NAGURIPASS:     { name:"闘神 ナグリパス", type:"creature", cost:5, power:350, civilization:CIV.ENKAI, text:"・攻撃する時、相手crを1体選び、このcrとバトルさせる。" },
+  NAGURIPASS:     { name:"闘神 ナグリパス", type:"creature", cost:6, power:350, civilization:CIV.ENKAI, text:"・攻撃する時、相手crを1体選び、このcrとバトルさせる。" },
   KAIEN:          { name:"カイエン", type:"creature", cost:3, power:150, civilization:CIV.ENKAI, counter:true, text:"・カウンター" },
   GUNSEI_KINOKO:  { name:"群生するキノコ", type:"creature", cost:2, power:100, civilization:CIV.JUKAI, text:"・自分の他のcrが出た時、そのターン中このcrのパワーを+100する。" },
   SHAJIKUMO:      { name:"原始 シャジクモ", type:"creature", cost:5, power:250, civilization:CIV.JUKAI, text:"・出た時または攻撃する時、自分は墓地にあるカードを1枚マナに置く。" },
@@ -3410,7 +3410,7 @@ const CARD_DB = {
                      text:"・マナに火属性が5枚以上あれば、攻撃範囲は↖️⬆️↗️になる。\n・攻撃中、パワーを+150する。" },
 
   // ── 木属の新カード ──
-  BEETLE_BEAT:     { name:"ビートルビート", type:"creature", cost:3, power:100, civilization:CIV.JUKAI,
+  BEETLE_BEAT:     { name:"ビートルビート", type:"creature", cost:3, power:0, civilization:CIV.JUKAI,
                      powerPerMana:50, text:"・このcrのパワーは、自分のマナの数だけ+50される。" },
   JOUHARU:         { name:"農耕巨人 ジョウハル", type:"creature", cost:9, power:250, civilization:CIV.JUKAI,
                      attackRange:[-1], text:"・出た時または攻撃する時、相手crを1体選びマナに置く。" },
@@ -3421,7 +3421,7 @@ const CARD_DB = {
   CIRCLER:         { name:"清浄樹 サークラー", type:"creature", cost:4, power:200, civilization:CIV.JUKAI,
                      attackRange:[1], text:"・出た時、お互いの墓地のカードを全て山札に戻してシャッフルする。" },
   DAITOUJU_TERA:   { name:"大闘樹 テーラ", type:"astral", cost:4, oaCost:5, civilization:CIV.JUKAI,
-                     text:"通常:④\n・1ターンに1度、自分crを選んでもよい。そうしたら、このターン中そのcrのパワーを+150する。\nOA:⑤\n・バトルで相打ちになる時、自分のcrは場に残る。" },
+                     text:"通常:④\n・1ターンに1度、自分crを選んでもよい。そうしたら、このターン中そのcrのパワーを+100する。\nOA:⑤\n・バトルで相打ちになる時、自分のcrは場に残る。" },
 
   // ── 闇属の新カード ──
   WEATHERINGER:    { name:"ウェザリンガー", type:"creature", cost:3, power:200, civilization:CIV.MEIKAI,
@@ -3455,7 +3455,7 @@ const CARD_DB = {
   TOKAGE_EVOLVE:   { name:"トカゲ進化論",   type:"spell", cost:6, civilization:CIV.ENKAI,
                      text:"〈トカゲ研究所〉が表向きなら、唱えるコストを③少なくする。\n・場のトカゲ1体を墓地に置く。それよりコストが最大①大きいトカゲを墓地から出す。" },
 
-  // ── 闇属 新カード（アビサス・風紀委員・アザト） ─────────────────────────
+  // ── 闇属 新カード（アビサス・風紀委員・ア＝ルラト） ─────────────────────────
   ABYSSUS:         { name:"幻影術 アビサス", type:"spell", cost:19, civilization:CIV.MEIKAI,
                      shadowSpell:true, abyssusBoard:true, text:"・手札を全て捨てて発動\n・お互いのクリーチャーを全て破壊し、自分は墓地にある、闇属性crをコストが20以下になるように出す。その後、相手は自身の墓地にあるクリーチャーを好きな数場に出す。（ただし出た時能力は発動しない。）" },
   FUKI_IINKAI:     { name:"影術校風紀委員", type:"creature", cost:4, power:200, civilization:CIV.MEIKAI,
@@ -4910,7 +4910,7 @@ function getWoodPowerBonus(card,player){
   const o=player||getOwner(card); if(!o||!o.battle.includes(card)) return 0;
   let b=0;
   if(card.powerPerMana) b+=card.powerPerMana*o.mana.length;
-  if(card.teraBoostTurn===STATE.turnCount) b+=150;
+  if(card.teraBoostTurn===STATE.turnCount) b+=100;
   if(spinaroseOnField()){ const r=getAttackRange(card); if(r.includes(-1)||r.includes(1)) b+=100; }
   return b;
 }
@@ -5287,7 +5287,7 @@ const CARD_FLAVOR={
   TOKAGE_EVOLVE:"",             // トカゲ進化論（火属 呪文）
   ABYSSUS:"終焉は、ここにある",                   // 幻影術 アビサス（闇属 呪文）
   FUKI_IINKAI:"",               // 影術校風紀委員（闇属 CR）
-  AZATO:"其れの前では、全てが意味をなさない",                     // 冥影神 ア=ルラト（闇属 CR）
+  AZATO:"深淵が目を閉じると、世界の輪郭は崩れる。",                     // 冥影神 ア=ルラト（闇属 CR）
   IFRIT_TOKAGE:"",              // イフリートカゲ（火属 CR）
   IWAGAKURE:"",                 // トカゲの岩隠れ（火属 呪文）
   TOPPING:"",                   // トッピング（木属 呪文）
@@ -6471,7 +6471,7 @@ function updateUI(){
   // 〈大闘樹 テーラ〉：1ターンに1度、自分crを選んでもよい。そうしたら、このターン中そのcrのパワーを+150する
   if(STATE.phase==="MAIN"&&STATE.me.astral[0]?.active&&STATE.me.astral[0]?.cardId==="DAITOUJU_TERA"&&
      STATE.me.teraUsedTurn!==STATE.turnCount&&STATE.me.battle.some(c=>!c.isToken)&&!isActionLocked()&&!STATE.spellAnimating){
-    ctr.appendChild(mkBtn("パワー+150","btn-green",()=>{
+    ctr.appendChild(mkBtn("パワー+100","btn-green",()=>{
       NET.record("ABILITY",{id:"TERA"});
       teraStartAbility(STATE.me);
     }));
@@ -6825,7 +6825,7 @@ function handleCardClick(card,isMine,loc,index){
       showMessage("召喚酔い");return;
     }
     if(!canAttackNow(card)){
-      showMessage(card.attackIfFrontEmpty?"正面にクリーチャーがいるため攻撃できない":(attackCapReached(STATE.me)?"冥影神アザト：これ以上攻撃できない":"攻撃範囲に攻撃できる対象がいない"));
+      showMessage(card.attackIfFrontEmpty?"正面にクリーチャーがいるため攻撃できない":(attackCapReached(STATE.me)?"冥影神ア＝ルラト：これ以上攻撃できない":"攻撃範囲に攻撃できる対象がいない"));
       return;
     }
     declarePlayerAttack(card); return;
@@ -6848,8 +6848,8 @@ function declarePlayerAttack(attacker){
   if(STATE.me.attackLimitThisTurn>0&&STATE.me.attacksThisTurn>=STATE.me.attackLimitThisTurn){
     showMessage("アンブラ影術校OA：このターンはこれ以上攻撃できない！"); return;
   }
-  // 冥影神アザト：相手の場がアザトだけなら1ターンに2回まで
-  if(attackCapReached(STATE.me)){ showMessage("冥影神アザト：このターンはこれ以上攻撃できない！"); return; }
+  // 冥影神ア＝ルラト：相手の場がア＝ルラトだけなら1ターンに2回まで
+  if(attackCapReached(STATE.me)){ showMessage("冥影神ア＝ルラト：このターンはこれ以上攻撃できない！"); return; }
   // GIGAROA OA: マナ不足なら攻撃失敗
   if(STATE.opp.astral[0]?.active&&STATE.opp.astral[0]?.gigaroaOATax&&STATE.me.manaAvailable===0){
     logGigaroaTax(STATE.me,false); showMessage("大命樹ギガロアOA：マナ不足で攻撃失敗！"); return;
@@ -8148,7 +8148,7 @@ function aiUsableMana(o){ return o.manaAvailable; }
 function aiCanPlay(card, o){
   // 終演の時刻: 自分の〈劇場〉と名にあるアストラルが表向きでなければ発動できない
   if(card.requireOwnTheater){ const ta=o.astral[0]; if(!(ta&&ta.active&&ta.name&&ta.name.includes("劇場"))) return false; }
-  // 冥影神アザト: 手札からは出せない
+  // 冥影神ア＝ルラト: 手札からは出せない
   if(card.cannotSummonFromHand) return false;
   // ラクリマエが場にいる間、AIもクリーチャーを出せない（トークン除く）
   if(card.type==='creature'&&!card.isToken&&o.battle.some(c=>c.cardId==='RAKURIMAE')) return false;
@@ -10901,13 +10901,13 @@ function moveCard(card,fromZone,toZone,owner,meta={}){
     const idx=from.findIndex(c=>c.uid===card.uid); if(idx!==-1) from.splice(idx,1);
     return;
   }
-  // 闇属CRがバトルゾーンから離れようとする場合: アザトのロック・身代わり人形の代替破壊を確認
+  // 闇属CRがバトルゾーンから離れようとする場合: ア＝ルラトのロック・身代わり人形の代替破壊を確認
   if(fromZone==="battle"&&toZone!=="battle"&&!meta.bypassFieldLock){
-    // 冥影神アザト: 自分の場に闇属CRが5体以上いれば離れない（マナ送り・バウンス含む）
+    // 冥影神ア＝ルラト: 自分の場に闇属CRが5体以上いれば離れない（マナ送り・バウンス含む）
     if(card.azatoLock){
       const meiKaiCount=owner.battle.filter(c=>isMeiKaiCard(c)).length;
       if(meiKaiCount>=5){
-        showMessage("冥影神アザト：場を離れない！");
+        showMessage("冥影神ア＝ルラト：場を離れない！");
         return;
       }
     }
@@ -11002,7 +11002,7 @@ function isRakurimaeInPlay(){
   return STATE.me.battle.some(c=>c.cardId==='RAKURIMAE')||STATE.opp.battle.some(c=>c.cardId==='RAKURIMAE');
 }
 
-// 生贄コスト専用の強制除去（破壊ではないため、身代わり人形・アザトの耐性は無効）
+// 生贄コスト専用の強制除去（破壊ではないため、身代わり人形・ア＝ルラトの耐性は無効）
 // ラクリマエ等「○体を破壊して召喚する」のコストに使用
 function forceSacrificeRemove(card){
   const owner=getOwner(card); if(!owner||!owner.battle.includes(card)) return;
@@ -11049,11 +11049,11 @@ function tryDestroy(card){
     if(lion) setTimeout(()=>pingPongMove(lion),50);
     return true;
   }
-  // 冥影神アザト: 自分の場に闇属CRが5体以上いれば、このCRは場を離れない（破壊・マナ送り・バウンス全て無効）
+  // 冥影神ア＝ルラト: 自分の場に闇属CRが5体以上いれば、このCRは場を離れない（破壊・マナ送り・バウンス全て無効）
   if(card.azatoLock){
     const meiKaiCount=owner.battle.filter(c=>isMeiKaiCard(c)).length;
     if(meiKaiCount>=5){
-      showMessage("冥影神アザト：場を離れない！");
+      showMessage("冥影神ア＝ルラト：場を離れない！");
       return false;
     }
   }
@@ -11515,7 +11515,7 @@ function canPlay(card,player){
       : player.battle.filter(c=>!c.isToken&&c.type==='creature').length;
     if(count<5) return false;
   }
-  // 冥影神アザト: 手札からは出せない
+  // 冥影神ア＝ルラト: 手札からは出せない
   if(card.cannotSummonFromHand) return false;
   // トカゲの岩隠れ: 手札を1枚捨てて発動 → 捨てる手札（自分以外）が必要
   if(card.discardToActivate){
