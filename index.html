@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <title>OverAstral</title>
+<meta name="claude:search" content="OverAstral is a sci-fi trading card game played in the browser. Players build decks, edit a profile and battle with cards on a dark neon-styled board. It resembles a digital collectible card game with deck building and turn-based duels.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -2337,6 +2338,7 @@ DECK BUILD SCREEN
 .db-astral-box   { border:1px solid rgba(188,19,254,0.4); padding:5px; background:rgba(188,19,254,0.03); border-radius:3px; flex-shrink:0; }
 .db-astral-title { font-size:8px; letter-spacing:0.2em; color:var(--neon-purple); margin-bottom:4px; text-align:center; }
 .db-astral-slot  { width:48px; height:68px; margin:0 auto; border:1px dashed rgba(188,19,254,0.3); border-radius:3px; display:flex; align-items:center; justify-content:center; font-size:7px; color:rgba(188,19,254,0.4); letter-spacing:0.1em; cursor:default; }
+.db-astral-slot { overflow:hidden; }
 .db-astral-slot.filled { border-style:solid; cursor:pointer; flex-direction:column; padding:3px; }
 .db-astral-slot.filled:hover { box-shadow:0 0 10px rgba(188,19,254,0.4); }
 .db-astral-slot.filled .db-card-cost,
@@ -2373,6 +2375,16 @@ DECK BUILD SCREEN
 .db-dt-meta { position:absolute; top:59%; left:3%; font-size:7px; color:#9fb0d8; }
 .db-dt-text { position:absolute; top:64%; bottom:8%; left:3%; right:3%; font-size:7.5px; line-height:1.4; color:#eef1ff; text-shadow:0 0 3px rgba(0,0,0,0.9); overflow:hidden; border:none; padding:0; }
 .db-dt-stats { position:absolute; top:54%;  right:0%; font-size:14px; font-weight:700; display:block; }
+/* 傀儡トークンを後ろに重ねて見せる（⇄で前後を入れ替え） */
+.db-detail-stage { position:relative; width:220px; max-width:80vw; aspect-ratio:63/88; }
+.db-detail-stage .db-detail-box { position:absolute; inset:0; width:auto; max-width:none; aspect-ratio:auto; transition:transform .35s ease, filter .35s ease; }
+#db-detail-box { z-index:2; }
+#db-token-box { display:none !important; z-index:1; transform:translate(28px,-18px) scale(.96); filter:brightness(.6); }
+.db-detail-stage.has-token #db-token-box { display:block !important; }
+.db-detail-stage.db-swapped #db-detail-box { z-index:1; transform:translate(28px,-18px) scale(.96); filter:brightness(.6); }
+.db-detail-stage.db-swapped #db-token-box { z-index:2; transform:none; filter:none; }
+.db-swap-btn { display:none; position:absolute; z-index:3; left:calc(100% + 36px); top:62%; width:40px; height:40px; border-radius:50%; border:2px solid #ffd700; background:rgba(10,10,26,.85); color:#ffd700; font-size:22px; line-height:1; padding:0; cursor:pointer; box-shadow:0 0 10px rgba(255,215,0,.45); }
+.db-detail-stage.has-token .db-swap-btn { display:block; }
 .db-dt-pow   { font-size:14px; font-weight:700; color:#fff; text-shadow:-1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 .db-toast { position:fixed; bottom:60px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.9); border:1px solid var(--neon-blue); padding:6px 16px; font-size:10px; color:var(--neon-blue); border-radius:3px; letter-spacing:0.1em; opacity:0; pointer-events:none; transition:opacity 0.25s; z-index:600; white-space:nowrap; }
 .db-toast.show  { opacity:1; }
@@ -2447,6 +2459,187 @@ DECK BUILD SCREEN
 .cpu-pick-btn[disabled] { opacity:0.4; cursor:default; }
 .cpu-pick-btn .n { font-size:15px; font-weight:700; letter-spacing:0.06em; }
 .cpu-pick-btn .s { font-size:10px; color:#889; letter-spacing:0.08em; }
+/* ===== 道化人形 ラクリマエ：スポットライト＆5本の操り糸 ===== */
+.rk-spotlight {
+  position: fixed; top: 0; width: 170px; margin-left: -85px;
+  background: linear-gradient(180deg, rgba(255,250,235,0.52) 0%, rgba(255,245,220,0.16) 72%, transparent 100%);
+  clip-path: polygon(38% 0%, 62% 0%, 100% 100%, 0% 100%);
+  transform-origin: top center;
+  animation: rkSpotIn 1.1s ease-out forwards;
+}
+@keyframes rkSpotIn {
+  0%   { opacity: 0; transform: scaleX(0.15); }
+  22%  { opacity: 1; transform: scaleX(1); }
+  80%  { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.15); }
+}
+.rk-string {
+  position: fixed; top: 0; width: 1.5px;
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), #ffffff 65%, #ffd700 100%);
+  box-shadow: 0 0 6px rgba(255,255,255,0.85);
+  transform-origin: top center;
+  animation: rkStringPull 0.88s cubic-bezier(0.2, 0.9, 0.3, 1) var(--dl, 0s) both;
+}
+@keyframes rkStringPull {
+  0%   { transform: scaleY(0); opacity: 0; }
+  35%  { transform: scaleY(1); opacity: 1; }
+  75%  { transform: scaleY(0.96); opacity: 1; }
+  100% { transform: scaleY(0.96); opacity: 0; }
+}
+.rk-doll-sway {
+  animation: rkSway 0.45s ease-out forwards !important;
+  transform-origin: top center;
+}
+@keyframes rkSway {
+  0%   { opacity: 0; transform: rotate(-10deg) translateY(-10px); }
+  45%  { opacity: 1; transform: rotate(6deg) translateY(0); }
+  75%  { opacity: 1; transform: rotate(-3deg); }
+  100% { opacity: 1; transform: rotate(0deg); }
+}
+/* ===== 乱数回転機：スロットマシン演出 ===== */
+/* 画面中央のオーバーレイ（透過背景で盤面が見える） */
+#ransu-machine-overlay {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+#ransu-machine-overlay.active { opacity: 1; }
+/* スロットマシン本体（🎰の筐体） */
+.slot-body {
+  position: relative;
+  padding: 18px 24px 20px;
+  background: rgba(20, 24, 38, 0.9);
+  border: 3px solid #ffd700;
+  border-radius: 16px 16px 10px 10px;
+  box-shadow: 0 0 30px rgba(255, 215, 0, 0.45), inset 0 0 15px rgba(255, 215, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+/* 上部の装飾ランプバー */
+.slot-top-lamp {
+  width: 85%;
+  height: 8px;
+  background: #ffd700;
+  border-radius: 4px;
+  margin-bottom: 12px;
+  box-shadow: 0 0 12px #ffd700;
+}
+/* リール3つを囲む窓 */
+.slot-window {
+  display: flex;
+  gap: 10px;
+  padding: 8px;
+  background: rgba(5, 8, 15, 0.85);
+  border: 2px solid #556688;
+  border-radius: 8px;
+}
+.slot-reel {
+  width: 60px;
+  height: 84px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 2px solid #7799cc;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 46px;
+  font-weight: bold;
+  color: #ffffff; /* 単色・グラデーションなし */
+}
+/* 「7」停止時の強調 */
+.slot-reel.seven {
+  color: #ffd700;
+  border-color: #ffd700;
+  background: rgba(255, 215, 0, 0.12);
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.8);
+}
+/* 右横のレバーユニット */
+.slot-lever-unit {
+  position: relative;
+  width: 36px;
+  height: 110px;
+  margin-left: -2px;
+}
+/* レバーの付け根（ソケット） */
+.lever-base {
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  width: 14px;
+  height: 32px;
+  background: #99aacc;
+  border: 2px solid #ffd700;
+  border-left: none;
+  border-radius: 0 6px 6px 0;
+}
+/* レバーの棒と赤い玉 */
+.lever-arm {
+  position: absolute;
+  left: 8px;
+  bottom: 38px;
+  width: 6px;
+  height: 64px;
+  background: #dce6ff;
+  border-radius: 3px;
+  transform-origin: bottom center;
+  transform: rotate(12deg);
+}
+.lever-knob {
+  position: absolute;
+  top: -14px;
+  left: -9px;
+  width: 24px;
+  height: 24px;
+  background: #ff3b3b; /* 🎰の赤い玉 */
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 59, 59, 0.8);
+}
+/* レバーがガコンと降りるアニメーション */
+@keyframes lever-pull {
+  0%   { transform: rotate(12deg) scaleY(1); }
+  35%  { transform: rotate(155deg) scaleY(0.85); } /* 下までガコン！ */
+  65%  { transform: rotate(155deg) scaleY(0.85); }
+  100% { transform: rotate(12deg) scaleY(1); }
+}
+.lever-arm.pulled { animation: lever-pull 0.45s cubic-bezier(0.25, 1, 0.5, 1); }
+/* リーチ（7が2つ揃った時）の振動 */
+@keyframes machine-shake {
+  0%, 100% { transform: translate(-50%, -50%); }
+  25% { transform: translate(-51.5%, -49%); }
+  50% { transform: translate(-48.5%, -51%); }
+  75% { transform: translate(-51%, -50%); }
+}
+#ransu-machine-overlay.reach { animation: machine-shake 0.09s infinite; }
+#ransu-machine-overlay.reach .slot-body {
+  border-color: #ff4444;
+  box-shadow: 0 0 35px rgba(255, 68, 68, 0.9);
+}
+/* 777 大当たり時の拡大フラッシュ */
+@keyframes jackpot-boom {
+  0%   { transform: translate(-50%, -50%) scale(1); }
+  45%  { transform: translate(-50%, -50%) scale(1.22); }
+  100% { transform: translate(-50%, -50%) scale(1); }
+}
+#ransu-machine-overlay.jackpot { animation: jackpot-boom 0.5s ease-out; }
+/* ===== 777：画面全体の虹色フラッシュ ===== */
+#rainbow-flash {
+  position: fixed; inset: 0; z-index: 9998; pointer-events: none;
+  background: linear-gradient(115deg,#ff0040,#ff9a00,#ffee00,#27ff4a,#00e5ff,#3a5bff,#c400ff,#ff0040,#ff9a00,#ffee00);
+  background-size: 300% 300%;
+  mix-blend-mode: screen;
+  animation: rbShift .45s linear infinite, rbBlink .12s steps(2,end) infinite;
+}
+@keyframes rbShift { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+@keyframes rbBlink { 0% { opacity: .95; } 50% { opacity: .3; } 100% { opacity: .95; } }
 </style>
 
   <link href="https://fonts.googleapis.com/css2?family=Yuji+Syuku&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
@@ -2652,7 +2845,7 @@ DECK BUILD SCREEN
       <input class="db-name-input" id="db-name-input" type="text" autocomplete="off" placeholder="デッキ名" aria-label="デッキ名">
     </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px;">
-      <div id="db-valid-indicator" style="font-size:9px;letter-spacing:0.1em;color:#334">— / 20-30</div>
+      <div id="db-valid-indicator" style="font-size:9px;letter-spacing:0.1em;color:#334;height:12px;line-height:12px;white-space:nowrap;overflow:hidden;">— / 20-30</div>
       <button class="db-sleeve-btn" onclick="dbOpenSleeve()"><span class="db-sleeve-prev" id="db-sleeve-prev"></span>SLEEVE</button>
     </div>
   </div>
@@ -2704,6 +2897,18 @@ DECK BUILD SCREEN
   </div>
   <div class="db-detail-overlay" id="db-detail-overlay" onclick="dbCloseDetail()">
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px;" onclick="event.stopPropagation()">
+      <div class="db-detail-stage" id="db-detail-stage">
+      <div class="db-detail-box" id="db-token-box">
+        <div class="db-dt-head">
+          <div class="db-dt-cost" id="tk-cost">0</div>
+          <div>
+            <div class="db-dt-name" id="tk-name">—</div>
+            <div class="db-dt-meta" id="tk-meta">—</div>
+          </div>
+        </div>
+        <div class="db-dt-text" id="tk-text">—</div>
+        <div class="db-dt-stats" id="tk-stats"></div>
+      </div>
       <div class="db-detail-box" id="db-detail-box">
         <div class="db-dt-head">
           <div class="db-dt-cost" id="db-dt-cost">0</div>
@@ -2714,6 +2919,8 @@ DECK BUILD SCREEN
         </div>
         <div class="db-dt-text" id="db-dt-text">—</div>
         <div class="db-dt-stats" id="db-dt-stats"></div>
+      </div>
+        <button class="db-swap-btn" id="db-swap-btn" onclick="dbSwapToken()" aria-label="傀儡トークンを見る">⇄</button>
       </div>
       <!-- ADD/REMOVE: カードの下に配置 -->
       <div style="display:flex;gap:12px;justify-content:center;">
@@ -3201,7 +3408,7 @@ const CARD_DB = {
                    text:"・カウンター\n・相手crを1体選ぶ。選ばれたcrは攻撃済み状態になる。" },
   JUKAI_SEEDBACK:    { name:"種戻し",     type:"spell", cost:2, civilization:CIV.JUKAI, text:"・自分のマナのカードを1枚手札に加える", reading:"シードバック" },
   JUKAI_RETURN_SOIL: { name:"土へお還り", type:"spell", cost:3, civilization:CIV.JUKAI, text:"・自分の墓地のカードを1枚マナへ置く。（使用可能マナは増えない）" },
-  GIGAROA:         { name:"大命樹ギガロア", type:"astral", cost:5, oaCost:6, civilization:CIV.JUKAI, text:"通常:⑤\n・このアストラルを展開した時、自分の山札の上から3枚見て、その中にある木属性を全てマナに置く。その後、山札をシャッフルする。\nOA:⑥\n・相手は、攻撃する時マナを1つ支払う。出来なければ、攻撃は失敗する。" },
+  GIGAROA:         { name:"大命樹ギガロア", type:"astral", cost:5, oaCost:6, civilization:CIV.JUKAI, text:"通常:⑤\n・このアストラルを展開した時、自分の山札の上から3枚見て、その中にある木属性を全てマナに置く（使用可能マナは増えない）。その後、山札をシャッフルする。\nOA:⑥\n・相手は、攻撃する時マナを1つ支払う。出来なければ、攻撃は失敗する。" },
   JUKAI_ATAKO:     { name:"亜高木アルボル", type:"creature", cost:4, power:250, civilization:CIV.JUKAI, text:"・出た時、自分のマナにある木属性のカードの数だけ自分の山札の上を見る。その中にある木属性のカードを1枚手札に加え、山札をシャッフルする。" },
   JUKAI_SARIO:     { name:"戦士サリオー", type:"creature", cost:5, power:200, civilization:CIV.JUKAI, counter:true,
                      forcedAttackTarget:true, text:"・カウンター\n・↖️⬆️↗️にいる相手crの攻撃先はこのクリーチャーになる。" },
@@ -3258,7 +3465,7 @@ const CARD_DB = {
   THRONE_COLLAPSE: { name:"玉座崩壊", type:"spell", cost:2, text:"・相手のアストラルを収束する。" },
   // ──────────────────────────────────────────────────────────────────────────
 
-  GENEI_KAGEMI:    { name:"幻影術 影現し", type:"spell", cost:11, civilization:CIV.MEIKAI,
+  GENEI_KAGEMI:    { name:"幻影術 影現し", type:"spell", cost:9, civilization:CIV.MEIKAI,
                      shadowSpell:true, text:"・山札の上から2枚墓地に置く。その後、相手の、コストが自分の墓地の枚数より少ないクリーチャーを全て破壊する。\n・自分の墓地を全てシャッフルして山札に戻す。" },
 
   KAGE_UTSUSHI:    { name:"影術 影写し",   type:"spell",    cost:3, civilization:CIV.MEIKAI,
@@ -3282,7 +3489,7 @@ const CARD_DB = {
   // 呪文
   RENTAL_SHIORI:   { name:"レンタル栞",     type:"spell", cost:1, civilization:CIV.SHINKAI, text:"・相手の墓地のカードを2枚選び、山札の下に戻す" },
   GIGAROA_ZENSHU:  { name:"ギガロア 言い伝え全集", type:"spell", cost:2, civilization:CIV.SHINKAI, text:"・自分の〈ギガロア 言い伝え全集〉以外の墓地のカードを2枚選び、山札の一番下に戻す。" },
-  SARU_KAGE:       { name:"らくらく影術基礎", type:"spell", cost:3, civilization:CIV.SHINKAI, text:"・手札を1枚捨てる。その後自分は墓地にあるコスト2以下のクリーチャーを1体出す。" },
+  SARU_KAGE:       { name:"らくらく影術基礎", type:"spell", cost:3, civilization:CIV.SHINKAI, text:"・手札を1枚捨てる。その後自分は墓地にあるコスト2以下のcrを1体出す。" },
   SHIHON_KOKATSU:  { name:"資本と枯渇",     type:"spell", cost:3, civilization:CIV.SHINKAI, text:"・カードを3枚まで、いずれかのプレイヤーの墓地から選ぶ。そのプレイヤーは、それらを自身の山札に加え、シャッフルする。\n・カードを1枚引く。" },
   U3_DIAGRAM:      { name:"U3部隊、図解！", type:"spell", cost:4, civilization:CIV.SHINKAI,
                      u3DiagramDiscount:true, text:"・ゲーム開始以外でこのカードが山札から手札に加わったターン、このカードのコストは②になる。\n・手札を1枚捨てる。その後、カードを2枚引く。" },
@@ -3293,16 +3500,16 @@ const CARD_DB = {
   STAR_PULSE:      { name:"星研究 パルス",  type:"creature", cost:4, power:250, civilization:CIV.SEIKAI, tribe:["STAR"],
                      text:"・各ターン、このcrの隣に初めて出た「星」crは、出たターンに相手プレイヤーを攻撃できる。" },
   STAR_BEACON:     { name:"星の発光記録", type:"spell", cost:6, civilization:CIV.SEIKAI, tribe:["STAR"], counter:true,
-                     text:"・カウンター\n・手札から「星」クリーチャーを1体場に出す。そのcrは、相手ターンの終わりに手札に戻る。" },
+                     text:"・カウンター\n・手札から「星」crを1体場に出す。そのcrは、相手ターンの終わりに手札に戻る。" },
   COMET_FALL:      { name:"隕星落下",       type:"spell", cost:7, civilization:CIV.SEIKAI, tribe:["STAR"],
-                     text:"・カードを1枚引く。\n・手札から「星」クリーチャーを1体出す。そのクリーチャーに「SA」「選ばれない」「ターン終了時に手札に戻る」を与える。" },
+                     text:"・カードを1枚引く。\n・手札から「星」crを1体出す。そのcrに「SA」「選ばれない」「ターン終了時に手札に戻る」を与える。" },
 
   // ── 新規追加カード ───────────────────────────────────────────────────────
   HOSHI_YASURAGI: { name:"星の安らぎ",     type:"spell",    cost:4, civilization:CIV.SEIKAI,
                     requireGrave10:true,
                     text:"お互いの墓地に、カードが合計10枚以上あれば発動できる。お互いの墓地にある呪文を全て持ち主の山札に戻す。" },
-  GATE_GUARDIAN:  { name:"サモンガードナー", type:"creature", cost:4, power:150, civilization:null, text:"・お互い、クリーチャーを召喚するコストは少なくならない。" },
-  JOKA_NO_HIKARI: { name:"浄化の光",       type:"spell",    cost:3, civilization:CIV.SEIKAI, text:"・お互いの場にあるクリーチャーでないカードを全て破壊する。" },
+  GATE_GUARDIAN:  { name:"サモンガードナー", type:"creature", cost:4, power:150, civilization:null, text:"・お互い、crを召喚するコストは少なくならない。" },
+  JOKA_NO_HIKARI: { name:"浄化の光",       type:"spell",    cost:3, civilization:CIV.SEIKAI, text:"・お互いの場にあるcrでないカードを全て破壊する。" },
   MORI_NO_KEMONO: { name:"森の獣",         type:"creature", cost:4, power:250, civilization:CIV.JUKAI,
                     afterAttackGoToMana:true, text:"・攻撃した後、マナゾーンに置かれる。" },
   UGOKU_SEKIZO:   { name:"動く彫刻",       type:"creature", cost:3, power:200, civilization:null,
@@ -3310,8 +3517,12 @@ const CARD_DB = {
 
   KUGUTSU_THEATER:{ name:"傀儡の劇場", type:"astral", cost:3, oaCost:5, civilization:null, text:"通常:③\n・1ターンに1度、自身の場に傀儡トークンを2つ生成できる。\nOA:⑤\n・各ターン初めて自分の場に傀儡トークンが生成された時、相手の場に傀儡トークンを1つ生成する。" },
   RAKURIMAE:      { name:"道化人形 ラクリマエ", type:"creature", cost:5, power:500, civilization:null,
-                    sacrificeSummon:5, blocker:true, blockRange:"LR*", text:"・自分のクリーチャーを5体破壊して召喚する。\n・自分はクリーチャーを出せない。\n・ブロッカー◀️▶️\n・出た時、お互いの場に傀儡トークンを2つ置く。\n・トークンが2つ以上あるプレイヤーは、攻撃をできない。" },
-  UGOKANU_GYOKUZA:{ name:"動かぬ玉座",     type:"spell",    cost:5, civilization:null, text:"・相手クリーチャーを1体手札に戻す。\n・相手の枠を1つ選び、そこに傀儡トークンを1つ置く。" },
+                    sacrificeSummon:5, text:"・自分のcrを5体破壊して召喚する。\n・自分はcrを出せない。\n・出た時、相手の場に傀儡トークンを3つ、自分の場に可能な限り傀儡トークンを置く。\n・トークンが2つ以上あるプレイヤーは、攻撃をできない。" },
+  UGOKANU_GYOKUZA:{ name:"動かぬ玉座",     type:"spell",    cost:5, civilization:null, text:"・相手crを1体手札に戻す。\n・相手の枠を1つ選び、そこに傀儡トークンを1つ置く。" },
+  RANSLOT:        { name:"乱数回転機",     type:"creature", cost:5, power:0, civilization:CIV.SEIKAI, text:"・出た時、111〜777までの数字をランダムに決める。その数字は、このcrのパワーになる。\n・攻撃時、このcrのパワーに7が入っていればカードを1枚引く。パワーが777ならゲームに強制勝利する。" },
+  IKENIE_SHOUTEN: { name:"生贄昇天",       type:"spell",    cost:3, civilization:null, sacrificeCast:2, text:"・自分の場のクリーチャーを2体破壊して発動する。\n・カードを2枚引く。" },
+  KUGUTSU_KAKYO:  { name:"傀儡の佳境",     type:"spell",    cost:7, civilization:null, requireOwnRakurimae:true, text:"・自分の場に「道化人形 ラクリマエ」がいるなら発動できる。\n・このターン、自分の場の「傀儡トークン」は、［無属0コスト クリーチャー300］として扱い、攻撃できる。" },
+  JOUKA_NO_HIKARI:{ name:"浄化の光",       type:"spell",    cost:3, civilization:CIV.SEIKAI, counter:true, text:"・カウンター\n・お互いの場にある、元のカードタイプがクリーチャーでないカードを全て破壊する。" },
   KUGUTSU_HAKAI:  { name:"傀儡破壊",       type:"spell",    cost:1, civilization:null, text:"・場のトークンを1つ破壊する。" },
   LION_NINGYO:    { name:"ライオンの人形", type:"creature", cost:3, power:200, civilization:null,
                     pingPongDoll:true, text:"・出た時または場を移動した時、自分の場に「傀儡トークン」を1つ出す\n・「傀儡トークン」が破壊された時、このcrは現在のコントローラーから見て相手の場に移動する。" },
@@ -3378,7 +3589,7 @@ const CARD_DB = {
   CHIBI_TOKAGE:    { name:"チビトカゲ",   type:"creature", cost:1, power:50,  civilization:CIV.ENKAI, tribe:["TOKAGE"], text:"", vanilla:true },
   U3_VANGUARD:     { name:"U3 先遣隊",    type:"creature", cost:1, power:100, civilization:CIV.ENKAI, tribe:["U3"],
                      u3AttackRestrict:true, text:"・U3を満たさないなら、攻撃できない。" },
-  U3_SKIRMISH:     { name:"U3 遊撃隊",    type:"creature", cost:2, power:100, civilization:CIV.ENKAI, tribe:["U3"],
+  U3_SKIRMISH:     { name:"U3 遊撃隊",    type:"creature", cost:2, power:150, civilization:CIV.ENKAI, tribe:["U3"],
                      u3SA:true, destroyOnTurnEndIfAttacked:true, text:"・U3:SA\n・出たターンに攻撃したなら、そのターン終了時にこのcrは破壊される。" },
   JIBAKU_TOKAGE:   { name:"ジバクトカゲ", type:"creature", cost:2, power:100, civilization:CIV.ENKAI, tribe:["TOKAGE"],
                      shieldOnCIP:true, text:"・このクリーチャーが出た時、自分のサイドを1枚手札に加える。" },
@@ -3836,7 +4047,7 @@ function loadSavedDeck() {
 
 // ── クリーチャー召喚アニメーション ──────────────────────────────────────
 const SKIP_SUMMON_ANIM = new Set([
-  "STAR_HEART","JUKAI_SUISEN","GRANDMABRAIN","U3_ELITE","ROW","DEKA_TOKAGE","AZATO","TENKUTEI_DOMINION","CHRONOGEAR_HALBERD","LUNAPRENA"
+  "STAR_HEART","JUKAI_SUISEN","GRANDMABRAIN","U3_ELITE","ROW","DEKA_TOKAGE","AZATO","TENKUTEI_DOMINION","CHRONOGEAR_HALBERD","LUNAPRENA","RAKURIMAE"
 ]);
 
 function spawnFragments(el){
@@ -4218,6 +4429,42 @@ function playChronogearAnim(uid, cb){
 }
 
 // ── 10. 大魔獣 ルナプレナ：暗転 → 月出現 → 激しく発光＆揺れ → 出現 ──
+function playRakurimaeAnim(uid, cb){
+  const pos = getCardCenter(uid); if(!pos){ cb(); return; }
+  hideCardEl(uid);
+  sfx("astral");
+  const stage = createBossStage(
+    "radial-gradient(circle, rgba(255,240,210,0.16), rgba(4,2,10,0.9) 72%)",
+    "道化人形 ラクリマエ",
+    "#e8e0ff"
+  );
+
+  const spot = document.createElement("div");
+  spot.className = "rk-spotlight";
+  spot.style.cssText = `left:${pos.x}px; height:${pos.y + 34}px;`;
+  stage.appendChild(spot);
+
+  // 生贄5体分の銀色の操り糸を召喚枠の上へ落とす
+  [-22, -11, 0, 11, 22].forEach((ox, i)=>{
+    const st = document.createElement("div");
+    st.className = "rk-string";
+    st.style.cssText = `left:${pos.x + ox}px; height:${pos.y - 12}px; --dl:${(i * 0.045).toFixed(3)}s;`;
+    stage.appendChild(st);
+  });
+
+  setTimeout(()=>{
+    sfx("summon");
+    spawnFragments(pos.el);
+    const el = document.getElementById("card-" + uid);
+    if(el){
+      el.style.opacity = "";
+      el.classList.add("rk-doll-sway");
+      setTimeout(()=>el.classList.remove("rk-doll-sway"), 460);
+    }
+  }, 620);
+
+  setTimeout(()=>{ stage.remove(); cb(); }, 1120);
+}
 function playLunaprenaAnim(uid, cb){
   const pos = getCardCenter(uid); if(!pos){ cb(); return; }
   hideCardEl(uid);
@@ -4264,15 +4511,25 @@ function playSpecialSummonAnim(card, cb){
     case "TENKUTEI_DOMINION": playDominionAnim(uid, cb);   break;
     case "CHRONOGEAR_HALBERD": playChronogearAnim(uid, cb); break;
     case "LUNAPRENA": playLunaprenaAnim(uid, cb); break;
+    case "RAKURIMAE": playRakurimaeAnim(uid, cb); break;
     default: cb(); break;
   }
 }
 
+// 画面全体の操作ロック：演出の間、タップ・ドラッグを受け付けない（透明な板で覆う）。on=true で+1、false で-1。0になったら外す
+function inputLock(on){
+  STATE._inLock=Math.max(0,(STATE._inLock||0)+(on?1:-1));
+  let el=document.getElementById("input-lock");
+  if(STATE._inLock>0){
+    if(!el){ el=document.createElement("div"); el.id="input-lock"; el.style.cssText="position:fixed;inset:0;z-index:9000;background:transparent;touch-action:none;"; document.body.appendChild(el); }
+  } else if(el) el.remove();
+}
 function playSummonAnimation(card, player, cipCallback){
   // 登場演出が終わるまで「使用中」として数える（フェイズ変更ボタン用）。演出が途中で止まっても、6秒で自動解除する
   STATE.summonBusy=(STATE.summonBusy||0)+1;
+  inputLock(true);   // 登場演出の間は、画面の操作もロックする
   let _rel=false;
-  const _release=()=>{ if(_rel) return; _rel=true; STATE.summonBusy=Math.max(0,(STATE.summonBusy||0)-1); };
+  const _release=()=>{ if(_rel) return; _rel=true; STATE.summonBusy=Math.max(0,(STATE.summonBusy||0)-1); inputLock(false); };
   const _tm=setTimeout(_release,6000);
   _playSummonAnimationCore(card,player,()=>{ clearTimeout(_tm); _release(); if(cipCallback) cipCallback(); else render(); });
 }
@@ -4388,7 +4645,7 @@ function playSpecialSpellVFX(card, cb){
 
     // 4. 終演の時刻：深紅の緞帳（カーテン）閉幕＆スポットライト消灯
     case "SHUEN_NO_JIKOKU":{
-      sfx("close");
+      sfx("curtain_fall");
       stage.innerHTML = `
         <div class="sn-curtain left"></div>
         <div class="sn-curtain right"></div>
@@ -4793,7 +5050,7 @@ function init() {
   STATE.mySleeve=Number.isInteger(savedData?.sleeve)?savedData.sleeve:0;
   STATE.oppSleeve=_oppDeck.sleeve;
   const d2 = oppPreset.deck;
-  if(!validateDeck(d1)||!validateDeck(d2)){alert("デッキ不正");return;}
+  if(!validateDeck(d1)||!validateDeck(d2)){(function(){const t=document.createElement("div");t.textContent="デッキ不正";t.style.cssText="position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#0a0a1a;color:#ff0055;border:1px solid #ff0055;padding:12px 20px;z-index:99999;font-family:monospace";document.body.appendChild(t);setTimeout(()=>t.remove(),2000);})();return;}
 
   STATE.me.deck=buildDeckFromDef(d1,myIndex()); STATE.opp.deck=buildDeckFromDef(d2,1-myIndex());
   if(TUT.active) TUT.stackDecks();   // チュートリアル：引く順を台本どおりに並べる
@@ -4969,6 +5226,7 @@ function aiPickSlot(o,card){
     if(!o||!card||card.isToken) return undefined;
     const free=freeSlotsOf(o,card);
     if(!free.length) return undefined;
+    if(card._aiForceSlot!==undefined&&free.includes(card._aiForceSlot)) return card._aiForceSlot;   // リーサル用：ブロックされない枠
     if(free.length===1) return free[0];
     const foe=(o===STATE.me)?STATE.opp:STATE.me;
     ensureSlots(foe);
@@ -5222,11 +5480,15 @@ const CARD_FLAVOR={
   HOSHI_YASURAGI:"",            // 星の安らぎ（光属 呪文）
   GATE_GUARDIAN:"",             // サモンガードナー（ CR）
   JOKA_NO_HIKARI:"",            // 浄化の光（光属 呪文）
-  MORI_NO_KEMONO:"",            // 森の獣（木属 CR）
+  MORI_NO_KEMONO:"おっと、森に帰る時間だ",            // 森の獣（木属 CR）
   UGOKU_SEKIZO:"",              // 動く彫刻（ CR）
   KUGUTSU_THEATER:"",           // 傀儡の劇場（ アストラル）
   RAKURIMAE:"ここに、終わりは無い",                 // 道化人形 ラクリマエ（ CR）
   UGOKANU_GYOKUZA:"",           // 動かぬ玉座（ 呪文）
+  RANSLOT:"信じる者に、奇跡は舞い降りた。",                   // 乱数回転機（光属 CR）
+  IKENIE_SHOUTEN:"",            // 生贄昇天（ 呪文）
+  KUGUTSU_KAKYO:"",             // 傀儡の佳境（ 呪文）
+  JOUKA_NO_HIKARI:"",           // 浄化の光（光属 呪文）
   KUGUTSU_HAKAI:"",             // 傀儡破壊（ 呪文）
   LION_NINGYO:"",               // ライオンの人形（ CR）
   OKATAZUKE_BAKO:"",            // おかたづけばこ（ 呪文）
@@ -5249,7 +5511,7 @@ const CARD_FLAVOR={
   U3_HQ:"",                     // U3部隊本拠地（火属 アストラル）
   SOJITSUHA:"",                 // ソジツハ（水属 CR）
   SENRYOZAME:"",                // 千両鮫（水属 CR）
-  TECHAMI:"",                   // 大漁 テチャミー（水属 CR）
+  TECHAMI:"大漁大漁！",                   // 大漁 テチャミー（水属 CR）
   KOTONARI:"",                  // 採掘者 コトナリ（水属 CR）
   SUIRYU_SCREW:"",              // スイリュー・スクリュー（水属 呪文）
   NAGURIPASS:"",                // 闘神 ナグリパス（火属 CR）
@@ -5257,8 +5519,8 @@ const CARD_FLAVOR={
   GUNSEI_KINOKO:"",             // 群生するキノコ（木属 CR）
   SHAJIKUMO:"",                 // 原始 シャジクモ（木属 CR）
   NIGHT_WASTELAND:"",           // 夜の荒野（闇属 アストラル）
-  KATANKO:"",                   // カタンコ（闇属 CR）
-  KONTAKA:"",                   // コンタカ（闇属 CR）
+  KATANKO:"カタンコ",                   // カタンコ（闇属 CR）
+  KONTAKA:"コンタカ",                   // コンタカ（闇属 CR）
   POTEWORM:"",                  // ポテワーム（闇属 CR）
   MAJU_TSUKIKAGE:"",            // 魔獣 ツキカゲ（闇属 CR）
   ANGEL_ALTAR:"",               // 天使の祭壇（光属 アストラル）
@@ -5304,23 +5566,23 @@ const CARD_FLAVOR={
   YOSAI_KUZUSHI:"",             // 要塞崩しの男（火属 CR）
   MAHOU_NO_KOBUSHI:"",          // 魔法の拳（火属 CR）
   GEIGEKI_MG:"",                // 迎撃マシンガン（火属 呪文）
-  CHIISAKI_TATE:"",             // 小さき盾（光属 CR）
+  CHIISAKI_TATE:"小さくても、守りは一級",             // 小さき盾（光属 CR）
   KAGOME:"",                    // 守り人 カゴメ（光属 CR）
   TEN_NO_SHOUSHU:"",            // 天の召集（光属 呪文）
-  SUPER_SOURYO:"",              // スーパー僧侶（光属 CR）
-  TENKUTEI_DOMINION:"",         // 天空挺 ドミニオン（光属 CR）
-  CHRONOGEAR_HALBERD:"",        // クロノギア・ハルバード（火属 CR）
+  SUPER_SOURYO:"心頭アルティ滅却すれば/nオーバーヒートをも涼し",              // スーパー僧侶（光属 CR）
+  TENKUTEI_DOMINION:"無敵の甲板は、全てを弾く。",         // 天空挺 ドミニオン（光属 CR）
+  CHRONOGEAR_HALBERD:"無敵の一斧は全てをかち割る。",        // クロノギア・ハルバード（火属 CR）
   BEETLE_BEAT:"",               // ビートルビート（木属 CR）
   JOUHARU:"",                   // 農耕巨人 ジョウハル（木属 CR）
   SPINAROSE:"",                 // 棘薔薇 スピナローズ（木属 CR）
   ROSARIO:"",                   // 薔薇騎士 ローザリオ（木属 CR）
-  CIRCLER:"",                   // 清浄樹 サークラー（木属 CR）
+  CIRCLER:"清まれ！",                   // 清浄樹 サークラー（木属 CR）
   DAITOUJU_TERA:"",             // 大闘樹 テーラ（木属 アストラル）
   WEATHERINGER:"",              // ウェザリンガー（闇属 CR）
-  CRISPER:"",                   // 切断魔獣 クリスパー（闇属 CR）
+  CRISPER:"R to P!",                   // 切断魔獣 クリスパー（闇属 CR）
   MATRAN:"",                    // 堕天使 マトラン（闇属 CR）
   FUNEN_GOMI:"",                // 腐粘ごみ（闇属 CR）
-  LUNAPRENA:"",                 // 大魔獣 ルナプレナ（闇属 CR）
+  LUNAPRENA:"魔獣の遠吠えは、周囲を闇に染めた",                 // 大魔獣 ルナプレナ（闇属 CR）
 };
 (function applyCardFlavor(){
   for(const id in CARD_FLAVOR){
@@ -5512,7 +5774,8 @@ function aiChooseBlocks(attacker,plan,eligible){
     if(computeBlockAssign(used,cols).has(p.col)) return;
     const cands=eligible.filter(b=>blockCols(b).has(p.col)&&!used.includes(b));
     if(!cands.length) return;
-    const good=cands.find(b=>getPower(b,STATE.opp)>=atkPow)||cands[0];
+    const good=aiPickBlocker(attacker,atkPow,p,cands);
+    if(!good) return;
     used.push(good);
   });
   return computeBlockAssign(used,cols);
@@ -5627,14 +5890,142 @@ function playBlockAnimation(blocker,attacker,cb){
     setTimeout(done,760);
   }catch(e){ done(); }
 }
+function playRansuSlotAnim(finalPower, onComplete) {
+  let overlay = document.getElementById('ransu-machine-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'ransu-machine-overlay';
+    overlay.innerHTML = `
+      <div class="slot-body">
+        <div class="slot-top-lamp"></div>
+        <div class="slot-window">
+          <div class="slot-reel" id="reel-0">7</div>
+          <div class="slot-reel" id="reel-1">7</div>
+          <div class="slot-reel" id="reel-2">7</div>
+        </div>
+      </div>
+      <div class="slot-lever-unit">
+        <div class="lever-base"></div>
+        <div class="lever-arm" id="slot-lever-arm">
+          <div class="lever-knob"></div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+
+  const digits = String(finalPower).padStart(3, '0').split('');
+  const reels = [
+    document.getElementById('reel-0'),
+    document.getElementById('reel-1'),
+    document.getElementById('reel-2')
+  ];
+  const leverArm = document.getElementById('slot-lever-arm');
+
+  // 状態リセット
+  overlay.className = 'active';
+  reels.forEach(r => {
+    r.className = 'slot-reel';
+    r.textContent = '-';
+  });
+
+  // レバーアニメーション再トリガー
+  leverArm.classList.remove('pulled');
+  void leverArm.offsetWidth;
+  leverArm.classList.add('pulled');
+  sfx("slot_lever");
+
+  // 停止順序の決定（「7」のインデックスを優先し、それぞれの中でシャッフル）
+  const shuffle = (arr) => arr.sort(() => Math.random() - 0.5);
+  const sevenIndices = shuffle([0, 1, 2].filter(i => digits[i] === '7'));
+  const otherIndices = shuffle([0, 1, 2].filter(i => digits[i] !== '7'));
+  const stopOrder = [...sevenIndices, ...otherIndices];
+
+  let intervals = [];
+  let stoppedSevens = 0;
+
+  // 1. レバーが降りきるタイミング（180ms後）でリール回転開始！
+  setTimeout(() => {
+    sfx("slot_spin");
+    intervals = reels.map((reel) => {
+      return setInterval(() => {
+        reel.textContent = Math.floor(Math.random() * 7) + 1; // 1〜7が高速回転
+      }, 45);
+    });
+
+    // 2. 停止タイミング設定（1つ目: 550ms, 2つ目: 900ms, 3つ目: リーチなら1450ms / 通常1200ms）
+    const isReach = sevenIndices.length >= 2;
+    const stopDelays = [550, 900, isReach ? 1450 : 1200];
+
+    stopOrder.forEach((reelIdx, orderIdx) => {
+      setTimeout(() => {
+        clearInterval(intervals[reelIdx]);
+        const val = digits[reelIdx];
+        reels[reelIdx].textContent = val;
+
+        if (val === '7') {
+          reels[reelIdx].classList.add('seven');
+          sfx("slot_seven");
+          stoppedSevens++;
+          // 2つ目の「7」が止まった瞬間にリーチ振動開始！
+          if (stoppedSevens === 2 && orderIdx === 1) {
+            overlay.classList.add('reach');
+          }
+        }
+
+        // 最後の1桁が止まった時の処理
+        if (orderIdx === 2) {
+          overlay.classList.remove('reach');
+          sfxStop("slot_spin", 80);
+
+          if (finalPower === 777) {
+            overlay.classList.add('jackpot');
+            playRainbowFlash();
+            setTimeout(() => sfx("slot_jackpot"), 70);   // 最後の7の音（slot_seven）と重ならないよう少しずらす
+          }
+
+          // 確定した数字を見せる余韻（777なら長め）
+          setTimeout(() => {
+            overlay.classList.remove('active', 'jackpot');
+            if (onComplete) onComplete();
+          }, finalPower === 777 ? 900 : 450);
+        }
+      }, stopDelays[orderIdx]);
+    });
+  }, 180);
+}
+// 乱数回転機：攻撃時、パワーに7が入っていればカードを1枚引く。パワーが777ならゲームに強制勝利（trueを返す）
+function ranslotOnAttack(a,ao){
+  const pw=String(getPower(a,ao)), side=(ao===STATE.me)?'me':'opp', who=(ao===STATE.me)?"あなた":"相手";
+  playAttackFloatAnim(a.uid); if(ao===STATE.me) markAttacked(a);   // 通常の攻撃と同じ演出・攻撃済み扱い（途中で抜けない）
+  if(pw.includes("7")){
+    showEffectBanner(a,side,'attack');   // 他の攻撃時効果と同じ：右上のバナー＋「攻撃する時の効果」のログ
+    window.showMessage("乱数回転機：パワー "+pw+" に7が入っている → "+who+"はカードを1枚引く", side);
+    draw(ao); render();
+  }
+  if(pw==="777"){
+    window.showMessage("乱数回転機：パワー777！ "+who+"の強制勝利！", side);
+    STATE.fxBusy=(STATE.fxBusy||0)+1; inputLock(true);   // 1秒ほど硬直（その間は操作できない）
+    setTimeout(()=>{ STATE.fxBusy=Math.max(0,(STATE.fxBusy||0)-1); inputLock(false); _fxFlush(); endGame(ao===STATE.me?"WIN":"LOSE","乱数回転機の777"); },1000);
+    return true;
+  }
+  return false;
+}
+// 777が揃った時：画面全体が、けたたましく虹色に1秒ほど光る
+function playRainbowFlash(){
+  const old=document.getElementById('rainbow-flash'); if(old) old.remove();
+  const el=document.createElement('div'); el.id='rainbow-flash'; document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
 function runAttack(attacker,plan,opts={}){
   const ao=getOwner(attacker); if(!ao) return;
+  if(attacker.cardId==="RANSLOT"&&ranslotOnAttack(attacker,ao)) return;   // 777：ゲームに強制勝利
   const isMine=(ao===STATE.me); const dp=isMine?STATE.opp:STATE.me;
   const cols=plan.map(p=>p.col);
   logEvent(isMine?'me':'opp','attack',attacker,'攻撃','→ '+plan.map(p=>p.creature?p.creature.name:'プレイヤー').join('／')+(plan.length>1?'（範囲攻撃）':''));
   if(attacker.powerWhileAttacking){   // 攻撃中のパワー加算（クロノギア・ハルバード）
     attacker.attackingNow=true;
-    logEvent(isMine?'me':'opp','info',attacker,'攻撃中、パワーを+'+attacker.powerWhileAttacking+'する','パワー '+getPower(attacker,ao));
+    logEvent(isMine?'me':'opp','info',attacker,'攻撃中、パワーを+'+attacker.powerWhileAttacking+'する','パワー '+getPower(attacker,ao)); showEffectBanner(attacker,isMine?'me':'opp','attack',null,'none');
     refreshCardPowerInPlace(attacker);
   }
   if(isMine){ markAttacked(attacker); playAttackFloatAnim(attacker.uid); }
@@ -5754,7 +6145,73 @@ function resolveStrikes(attacker,plan,assign,opts){
   else go([]);
 }
 // AIの攻撃計画（枠ごとの攻撃先）
+// ═══ AI攻撃・ブロック判断（強化版）═══
+const AI_THREAT_TBL={STAR_HEART:50,JUKAI_SUISEN:45,U3_ELITE:40,STAR_MESSENGER:30,MURNA:20,GINKYO:15,STAR_GATEKEEPER:10,AZATO:60,RAKURIMAE:35,AYATSURI_NINGYO:25};
+// カードの価値：コスト＋脅威＋能力
+// パワーは盤面上の値（場にいれば getPower：テーラなどの修正込み）、場にいなければ印刷パワー
+function aiPow(c){ const o=[STATE.me,STATE.opp].find(P=>P.battle.includes(c)); const p=o?getPower(c,o):c.power; return typeof p==="number"?p:0; }
+function aiValue(c,T){ if(!c) return 0; if(c.isToken) return 5; return (c.cost||0)*6+Math.round(aiPow(c)/25)+((T||AI_THREAT_TBL)[c.cardId]||0)+(hasBlocker(c)?10:0)+(c.speedAttacker?5:0); }
+function aiUnblockable(a){ const ao=getOwner(a); return !!(a.cantBeBlocked||a.noBlockThisTurn||(a.labUnblockable&&ao&&ao.astral[0]?.active&&ao.astral[0]?.cardId==="TOKAGE_LAB")); }
+// その列への攻撃をブロックできるプレイヤーのブロッカー
+function aiBlockersFor(a,col){ if(aiUnblockable(a)) return []; return STATE.me.battle.filter(b=>hasBlocker(b)&&!b.blockedThisTurn&&blockCols(b).has(col)); }
+// 1対1の戦闘のAIから見た損得（相手を倒せば＋、自分が倒れれば−）
+function aiFight(a,atkPow,d,T){ const dp=getPower(d,STATE.me); const kill=d.indestructible?0:aiValue(d,T); if(dp<atkPow) return kill; if(dp===atkPow) return kill-aiValue(a,T); return -aiValue(a,T); }
+// リーサル：ブロッカーが一番打点の大きい攻撃を止めると仮定しても、サイドを割り切ってとどめまで届くか
+function aiLethal(attackers,extra){
+  const me=STATE.me; const bl=me.battle.filter(b=>hasBlocker(b)&&!b.blockedThisTurn).length;
+  const br=attackers.map(a=>{ const n=attackOptions(a).cols.filter(x=>x.canPlayer).length; return n?{u:aiUnblockable(a),n:hasAreaAttack(a)?n:1}:null; }).filter(Boolean).concat(extra||[]);
+  const left=[...br.filter(x=>x.u),...br.filter(x=>!x.u).sort((x,y)=>y.n-x.n).slice(bl)];
+  return left.length>0&&left.reduce((s,x)=>s+x.n,0)>=me.shields.length+1;
+}
+// 攻撃の評価：攻撃先と得点を返す（得にならない攻撃は null＝攻撃しない）
+function aiEvalAttack(attacker,attackers,T){
+  const o=getOwner(attacker),me=STATE.me,atkPow=getPower(attacker,o);
+  const opts=attackOptions(attacker);
+  const valid=opts.cols.map(x=>({...x,crOk:!!x.creature&&creatureTargetable(attacker,x.creature)})).filter(x=>x.crOk||x.canPlayer);
+  if(!valid.length) return null;
+  const sh=me.shields.length, go=sh===0||aiLethal(attackers);
+  // 相手はブロックするかどうか、自分に有利な方を選ぶと仮定
+  const worst=(col,base)=>aiBlockersFor(attacker,col).reduce((m,b)=>Math.min(m,aiFight(attacker,atkPow,b,T)),base);
+  const playerBase=sh===0?1000:(go?300:40+(sh<=2?25:0));
+  const scoreOf=x=>{
+    const c=[];
+    if(x.canPlayer) c.push({cr:null,s:go?playerBase:worst(x.col,playerBase)});   // リーサル時は全員で突撃
+    if(x.crOk) c.push({cr:x.creature,s:worst(x.col,aiFight(attacker,atkPow,x.creature,T))});
+    return c.sort((a,b)=>b.s-a.s)[0];
+  };
+  if(opts.aoe){
+    const pl=valid.map(x=>{ const b=scoreOf(x); return {col:x.col,creature:b.cr,s:b.s}; }).sort((a,b)=>a.col-b.col);
+    const tot=pl.reduce((s,p)=>s+p.s,0);
+    if(tot<=0) return null;
+    return {plan:pl.map(p=>({col:p.col,creature:p.creature})),s:tot};
+  }
+  let best=null; valid.forEach(x=>{ const b=scoreOf(x); if(!best||b.s>best.s) best={col:x.col,cr:b.cr,s:b.s}; });
+  if(!best||best.s<=0) return null;
+  return {plan:[{col:best.col,creature:best.cr}],s:best.s};
+}
 function aiBuildPlan(attacker,attackers,THREAT){
+  if(TUT.active&&TUT.forcePlan){ const _fp=TUT.forcePlan(attacker); if(_fp) return _fp; }
+  const r=aiEvalAttack(attacker,attackers,THREAT); return r?r.plan:null;
+}
+// 攻撃の順番：①得なクリーチャー退治（得点の高い順）→ ②プレイヤーへ（パワーの低い順＝弱いcrで先にブロッカーを使わせる）
+function aiPickAttack(attackers,T){
+  if(TUT.active&&TUT.forcePlan) return {attacker:attackers[0],plan:aiBuildPlan(attackers[0],attackers,T)};
+  const ev=attackers.map(a=>({a,r:aiEvalAttack(a,attackers,T)})).filter(e=>e.r);
+  if(!ev.length) return {attacker:attackers[0],plan:null};
+  const isCr=e=>e.r.plan.some(p=>p.creature)?1:0;
+  const pw=a=>getPower(a,getOwner(a));
+  ev.sort((x,y)=>(isCr(y)-isCr(x))||(isCr(x)?y.r.s-x.r.s:pw(x.a)-pw(y.a)));
+  return {attacker:ev[0].a,plan:ev[0].r.plan};
+}
+// ブロック判断：守る価値と、ブロッカーの損得を比べる（負けるだけのブロックはしない。サイド0の直撃は必ず止める）
+function aiPickBlocker(attacker,atkPow,p,cands){
+  const T=AI_THREAT_TBL, opp=STATE.opp, sh=opp.shields.length;
+  const res=b=>{ const bp=getPower(b,opp); return bp>atkPow?aiValue(attacker,T):(bp===atkPow?aiValue(attacker,T)-aiValue(b,T):-aiValue(b,T)); };
+  const best=cands.map(b=>({b,s:res(b)})).sort((x,y)=>y.s-x.s)[0];
+  const protect=p.creature?(getPower(p.creature,opp)<=atkPow?aiValue(p.creature,T):0):(sh===0?10000:(sh<=2?20:8));
+  return best&&best.s+protect>0?best.b:null;
+}
+function aiBuildPlan_legacy(attacker,attackers,THREAT){
   if(TUT.active&&TUT.forcePlan){ const _fp=TUT.forcePlan(attacker); if(_fp) return _fp; }   // チュートリアル：攻撃先は台本で決める
   const o=getOwner(attacker); const me=STATE.me; const atkPow=getPower(attacker,o);
   const opts=attackOptions(attacker);
@@ -6004,7 +6461,7 @@ const CIV_DARK={"光属":"#6e5a00","火属":"#7a2000","水属":"#00307f","木属
 function civDark(civ){ return CIV_DARK[civ]||"#3a4054"; }
 function escHTML(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 // カードタイプは略称で表示（cr／sp／astral）
-function cardTypeLabelJP(c){ return c.type==="creature"?"cr":c.type==="spell"?"sp":"astral"; }
+function cardTypeLabelJP(c){ return c.type==="creature"?"cr":c.type==="spell"?"sp":c.type==="token"?"token":"astral"; }
 // 効果文の <br> は改行に直す（エスケープ表示で「<br>」と出ないように）
 function normText(t){ return String(t==null?"":t).replace(/<br\s*\/?>\n?/gi,"\n"); }
 // アストラルの効果文を「通常」と「OA」に分ける（見出し行の「通常:②」「OA:④」は丸い数字で表すので省く）
@@ -6042,9 +6499,9 @@ function cardFaceHTML(c,o){
     const hasPow=(c.type==="creature"&&o.power!=null&&o.power!=="");
     // ★ 現在のパワーと元のパワーを比較して色クラスを付ける
     const basePow = (CARD_DB[c.cardId] && CARD_DB[c.cardId].power !== undefined) ? CARD_DB[c.cardId].power : c.power;
-    const powDiffCls = (hasPow && o.power > basePow) ? " stat-buff" : ((hasPow && o.power < basePow) ? " stat-nerf" : "");
+    const powDiffCls = c.cardId==="RANSLOT" ? "" : (hasPow && o.power > basePow) ? " stat-buff" : ((hasPow && o.power < basePow) ? " stat-nerf" : "");
     h+=`<div class="cf-text">${hasPow?`<div class="cf-tw"><span class="cf-pw"></span>${body}</div>`:body}</div>`;
-    if(hasPow) h+=`<div class="cf-power${powDiffCls}">${escHTML(o.power)}</div>`;
+    if(hasPow){ const _q=(c.cardId==="RANSLOT")&&(!!c._ransuRolling||!(typeof STATE!=="undefined"&&STATE&&[STATE.me,STATE.opp].some(P=>P&&P.battle&&P.battle.includes(c)))); h+=`<div class="cf-power${powDiffCls}">${_q?"?":escHTML(o.power)}</div>`; }
   }
   return h;
 }
@@ -6437,7 +6894,7 @@ function updateUI(){
   if(STATE.phase==="MAIN"&&STATE.selectedUid){
     const selToken=STATE.me.battle.find(c=>c.uid===STATE.selectedUid&&c.isToken);
     if(selToken){
-      const tokenCost=4;
+      const tokenCost=3;
       const tokenDestroyBtn=mkBtn(`破壊（コスト:${tokenCost}）`,"btn-pink",()=>{
         if(!tapMana(STATE.me,tokenCost)){showMessage("マナ不足");return;}
         NET.record("ABILITY",{id:"TOKEN_DESTROY",uid:selToken.uid});
@@ -6613,6 +7070,7 @@ function updateUI(){
               sacrificed=>{
                 sacrificed.forEach(cr=>forceSacrificeRemove(cr));
                 STATE.selectedUid=null;
+                render();   // 生贄で空いた枠を画面に反映してから、枠を選ばせる
                 // 生贄で空いた場を見て、枠を先に選んでから出す（枠は、メッセージに含めて相手へ送る）
                 chooseSlotFirst(STATE.me,_fe,(slot)=>{
                   NET.record("PLAY_CREATURE",{uid:_fe.uid,sac:sacrificed.map(c=>c.uid),slot:Number.isInteger(slot)?slot:null,via:"move",lib:!!STATE.me.libraryUsedThisTurn});
@@ -6975,7 +7433,7 @@ function executeBattleWithFlags(atk,def,done){
       if(!loser.weatherOnLose||!wo.battle.includes(winner)) return;
       winner.weatherPenalty=(winner.weatherPenalty||0)+loser.weatherOnLose;
       showEffectBanner(loser,logSide(getOwner(loser)||ao),'all');
-      logEvent(logSide(wo),'info',winner,'バトルに負けた'+loser.name+'の効果：パワー−'+loser.weatherOnLose,'パワー '+getPower(winner,wo));
+      logEvent(logSide(wo),'info',winner,'バトルに負けた'+loser.name+'の効果：パワー−'+loser.weatherOnLose,'パワー '+getPower(winner,wo)); showEffectBanner(loser,logSide(wo)==='me'?'opp':'me','all',/負け/,'none');
     };
     if(_al0&&!_dl0) _curse(atk,def,bo);
     if(_dl0&&!_al0) _curse(def,atk,ao);
@@ -8036,6 +8494,7 @@ function goEndPhase(){
   returnOnTurnEndOf("me"); // 自分のターン終了時：「相手ターンの終わりに手札に戻る」付与
   // destroyOnTurnEndIfAttacked: 召喚したターンに攻撃したなら、そのターン終了時に破壊
   STATE.me.battle.filter(c=>c.destroyOnTurnEndIfAttacked&&c.attackedThisTurn&&c.summonedAt===STATE.turnCount).forEach(c=>{ tryDestroy(c); showMessage(c.name+"：ターン終了時自壊"); });
+  kairaiRevert();
   // returnToHandOnTurnEnd: 隕星落下などのターン終了時手札に戻す
   // 手札に戻る際に一時付与フラグをリセット
   STATE.me.battle.filter(c=>c.returnToHandOnTurnEnd).forEach(c=>{
@@ -8150,6 +8609,8 @@ function aiCanPlay(card, o){
   if(card.requireOwnTheater){ const ta=o.astral[0]; if(!(ta&&ta.active&&ta.name&&ta.name.includes("劇場"))) return false; }
   // 冥影神ア＝ルラト: 手札からは出せない
   if(card.cannotSummonFromHand) return false;
+  if(card.requireOwnRakurimae&&!o.battle.some(c=>c.cardId==='RAKURIMAE')) return false;
+  if(card.sacrificeCast&&aiSacrificable(o).length<card.sacrificeCast) return false;
   // ラクリマエが場にいる間、AIもクリーチャーを出せない（トークン除く）
   if(card.type==='creature'&&!card.isToken&&o.battle.some(c=>c.cardId==='RAKURIMAE')) return false;
   // ラクリマエ自身: 生贄5体（観客マネキンがあればトークンも含む）必要
@@ -8234,6 +8695,7 @@ function aiPlayAstral(o, onDone=()=>{}){
   const after=()=>aiAstralActions(o,()=>{ const go=()=>{ if(aiSlotPickPending()){ setTimeout(go,250); return; } onDone(); }; go(); });   // 能力で自分の場にトークンが出たら、自分が枠を選び終わるまで待つ
   if(!a){ onDone(); return; }
   if(a.active){ after(); return; }
+  if(o._aiPlan&&!o._aiPlan.deploy){ after(); return; }   // 計画に入っていなければ展開しない
   if(lunaprenaBlocksAstral(a)){ after(); return; }   // ルナプレナがいる間、闇属性以外のアストラルは展開できない
   // 展開方法：いつでも通常展開／いきなりOA展開を選べる。相手のアストラルが表向きなら、OAを優先する
   const me=STATE.me;
@@ -8275,7 +8737,9 @@ function aiAstralActions(o,onDone){
   if(a&&a.active&&a.cardId==="DAITOUJU_TERA"&&o.teraUsedTurn!==STATE.turnCount){
     const cand=o.battle.filter(c=>!c.isToken&&canAttackNow(c)&&(c.summonedAt<STATE.turnCount||hasSA(c)));
     if(cand.length){
-      const t=cand.reduce((x,y)=>getPower(x,o)>=getPower(y,o)?x:y);
+      // パワーアップで攻撃の結果が一番良くなるcrを選ぶ（同じならパワーの高い方）
+      const gain=c=>{ const old=c.teraBoostTurn; const s0=aiEvalAttack(c,cand,AI_THREAT_TBL); c.teraBoostTurn=STATE.turnCount; const s1=aiEvalAttack(c,cand,AI_THREAT_TBL); c.teraBoostTurn=old; return (s1?s1.s:0)-(s0?s0.s:0); };
+      const t=cand.map(c=>({c,g:gain(c)})).sort((x,y)=>(y.g-x.g)||(getPower(y.c,o)-getPower(x.c,o)))[0].c;
       o.teraUsedTurn=STATE.turnCount; t.teraBoostTurn=STATE.turnCount;
       announceAstralAbility(o,/1ターンに1度/); logEvent('opp','info',t,'このターン中、パワー+150','パワー '+getPower(t,o)); render();
     }
@@ -8284,14 +8748,14 @@ function aiAstralActions(o,onDone){
   const ma=me.astral[0];
   if(ma&&ma.active){
     const cc=astralCloseCost(ma);
-    if((ma.wasOA||cc<=2)&&aiUsableMana(o)>=cc+2&&tapMana(o,cc)){
+    if((o._aiPlan?o._aiPlan.close:(ma.wasOA||cc<=2))&&aiUsableMana(o)>=cc&&tapMana(o,cc)){
       closeAstral(me,'収束コスト'+cc); render();
     }
   }
   // ② 通常展開中の自分のアストラルをOA化：余裕がある時のみ
   if(a&&a.active&&!a.wasOA&&a.oaCost!==undefined){
     const oc=computeAstralCost(a,o,true);
-    if(aiUsableMana(o)>=oc+3&&tapMana(o,oc)){
+    if((!o._aiPlan||o._aiPlan.oa)&&aiUsableMana(o)>=oc&&tapMana(o,oc)){
       a.wasOA=true; a.oaActivatedTurn=STATE.turnCount; delete a.gigaroaOATax; delete a.antiAstralOA;
       logEvent('opp','astral',a,'OA状態にした','コスト'+oc); showEffectBanner(a,'opp','astral-oa'); render();
       playAstralUpgradeAnim(o,()=>{ onAstralOAActivate(a,o); render(); onDone(); });   // 自分の「通常→OA」と同じ演出（金色の粒子）
@@ -8304,28 +8768,8 @@ function aiAstralActions(o,onDone){
 // 呪文使用判断（効果があると判断できるもののみ使う）
 // 確認画面（サイドのカウンターなど）が閉じるまで待ってから続ける
 function waitUnlock(cb){ if(STATE.interruptLock||(typeof _sbActiveBatch!=="undefined"&&_sbActiveBatch&&_sbActiveBatch.length)) setTimeout(()=>waitUnlock(cb),200); else cb(); }
-function aiPlaySpells(o, onDone=()=>{}){
-  if(aiSlotPickPending()){ setTimeout(()=>aiPlaySpells(o,onDone),250); return; }   // 自分が枠を選び終わるまで待つ
-  const me=STATE.me;
-
-  // 優先: 自分の場にトークンがある場合、4コストで破壊する（フィールドを空けるため）
-  const myTokens=o.battle.filter(c=>c.isToken);
-  // 〈劇場〉が表向きで終演の時刻を持っている間は、トークンを温存する（終演の時刻でまとめて破壊する）
-  const holdTokens=o.hand.some(c=>c.cardId==="SHUEN_NO_JIKOKU")&&o.astral[0]?.active&&!!(o.astral[0].name&&o.astral[0].name.includes("劇場"));
-  if(myTokens.length>0&&!holdTokens){
-    const freeMana=o.manaAvailable;
-    if(freeMana>=4){
-      o.manaAvailable-=4;
-      tryDestroy(myTokens[0]);
-      showMessage("AI トークン起動破壊："+myTokens[0].name+"を破壊（コスト4）");
-      render(); onDone(); return;
-    }
-  }
-
-  // 使用する呪文リストを先に確定（判定ロジックは元のまま）
-  const toPlay=[];
-  const spells=o.hand.filter(c=>c.type==="spell"&&aiCanPlay(c,o));
-  for(const sp of spells){
+// 呪文を今使って意味があるか（通常の手番・カウンター共通）
+function aiSpellWorth(sp,o){ const me=STATE.me;
     let worthPlaying=false;
     switch(sp.cardId){
       case "STAR_FUN":   worthPlaying=starAstralActive(o); break;
@@ -8368,6 +8812,9 @@ function aiPlaySpells(o, onDone=()=>{}){
       case "COMET_FALL":  worthPlaying=o.hand.some(c=>c.type==="creature"&&isStarCard(c)); break;
       case "UGOKANU_GYOKUZA": worthPlaying=me.battle.filter(c=>!c.isToken).length>0; break;
       case "KUGUTSU_HAKAI":   worthPlaying=o.battle.filter(c=>c.isToken).length>0; break;
+      case "IKENIE_SHOUTEN":  { const cr=aiSacrificable(o).map(c=>aiPow(c)).sort((a,b)=>a-b); worthPlaying=o.deck.length>=2&&cr.length>=2&&(cr[0]+cr[1]<=300||o.hand.length<=2); break; }
+      case "JOUKA_NO_HIKARI": { const tk=P=>P.battle.filter(c=>c.isToken||c._kairai).length+(P.astral[0]&&P.astral[0].active?1:0); worthPlaying=tk(me)>tk(o)||(isRakurimaeInPlay()&&o.battle.filter(c=>c.isToken).length>=2); break; }
+      case "KUGUTSU_KAKYO":   worthPlaying=o.battle.filter(c=>c.isToken).length>=2&&STATE.me.shields.length>0; break;
       case "SUIRYU_SCREW":  worthPlaying=STATE.me.battle.length>=o.battle.length+2; break;
       case "BOGYO_ATTACK":  worthPlaying=o.battle.some(c=>hasBlocker(c)&&c.cantAttack&&!c.attacked)&&STATE.me.shields.length>0; break;
       case "FUNSHOUKA":     worthPlaying=me.battle.filter(c=>c.power<=150).length>0; break;
@@ -8383,6 +8830,95 @@ function aiPlaySpells(o, onDone=()=>{}){
       case "SHUEN_NO_JIKOKU": worthPlaying=!!o.astral[0]?.active&&o.astral[0]?.cardId==="KUGUTSU_THEATER"&&[...o.battle,...me.battle].filter(c=>c.isToken).length>=2&&me.shields.length>0; break;
       default: worthPlaying=false;
     }
+  return !!worthPlaying;
+}
+// カウンター：使って得をする時だけ使う（使わなければ手札に入る）
+function aiCounterWorth(card,o){
+  const me=STATE.me;
+  if(card.type==="creature") return o.battle.length<5;
+  if(card.type==="spell"){
+    if(["INRYOKU","GEIGEKI_MG","SEIRETSU_FUE"].includes(card.cardId)) return me.battle.length>0;   // カウンター専用：相手の場にcrがいる時だけ
+    return aiSpellWorth(card,o);
+  }
+  return true;
+}
+// 手札のSA（出してすぐ攻撃できるcr）の候補：置ける枠ごとに、攻撃回数とブロックされないかを調べる
+function aiHandSA(o){
+  const me=STATE.me; ensureSlots(me); ensureSlots(o);
+  const bl=me.battle.filter(b=>hasBlocker(b)&&!b.blockedThisTurn), out=[];
+  o.hand.forEach(c=>{
+    let ok=false;
+    try{ ok=c.type==="creature"&&!!(c.speedAttacker||hasSA(c))&&!c.cantAttack&&!c.cantAttackPlayer&&!(c.saVsCrOnly&&!hasTrueSA(c))&&aiCanPlay(c,o); }catch(e){}
+    if(!ok) return;
+    let area=false; try{ area=!!hasAreaAttack(c); }catch(e){}
+    const opts=freeSlotsOf(o,c).map(s=>{
+      const rc=reachableCols(c,s,o);
+      return rc.length?{s,u:!!c.cantBeBlocked||rc.some(col=>!bl.some(b=>blockCols(b).has(col))),n:area?rc.length:1}:null;
+    }).filter(Boolean).sort((x,y)=>(y.u-x.u)||(y.n-x.n));
+    if(opts.length) out.push({c,cost:getEffectiveCost(c,o),opts});
+  });
+  return out;
+}
+// このターンの行動計画：手札のcr・呪文、アストラルの展開・収束・OA化を「得点」で比べ、
+// マナの範囲で得点の合計が最大になる組み合わせを選ぶ（タイプによる優先順は使わない）
+function aiPlanTurn(o){
+  const me=STATE.me, T=AI_THREAT_TBL; let mana=aiUsableMana(o), items=[];
+  o.hand.forEach(c=>{ delete c._aiForceSlot; });
+  let room0=5-o.battle.length, forcedCost=0; const forcedCr=[];
+  const boardAtk=o.battle.filter(c=>canAttackNow(c)&&(c.summonedAt<STATE.turnCount||hasSA(c)));
+  if(!aiLethal(boardAtk)){   // 場のcrだけでは届かない → 手札のSAを足したら届くか
+    const sa=aiHandSA(o).slice(0,6); let found=null;
+    for(let m=1;m<(1<<sa.length);m++){
+      const sel=sa.filter((_,i)=>m&(1<<i)), cost=sel.reduce((t,x)=>t+x.cost,0);
+      if(cost>mana||sel.length>room0||(found&&cost>=found.cost)) continue;
+      const used=[],extra=[]; let ok=true;
+      for(const x of sel){ const q=x.opts.find(z=>!used.includes(z.s)); if(!q){ ok=false; break; } used.push(q.s); extra.push({u:q.u,n:q.n}); }
+      if(ok&&aiLethal(boardAtk,extra)) found={sel,cost,used};
+    }
+    if(found){ found.sel.forEach((x,i)=>{ x.c._aiForceSlot=found.used[i]; forcedCr.push(x.c); }); mana-=found.cost; room0-=found.sel.length; forcedCost=found.cost; }
+  }
+  if(o.battle.length<5) o.hand.forEach(c=>{ if(c.type==="creature"&&!forcedCr.includes(c)&&aiCanPlay(c,o)) items.push({k:"cr",c,cost:getEffectiveCost(c,o),v:aiValue(c,T)+10}); });
+  o.hand.forEach(c=>{ if(c.type==="spell"&&c.cardId!=="RENTAL_SEIGEN"&&aiCanPlay(c,o)&&aiSpellWorth(c,o)) items.push({k:"sp",c,cost:getEffectiveCost(c,o),v:(c.cost||0)*8+12}); });
+  const a=o.astral[0], ma=me.astral[0];
+  if(a&&!a.active&&!lunaprenaBlocksAstral(a)){
+    const oa=a.oaCost!==undefined&&(a.oaOnly||!!ma?.active);
+    if(!(a.oaOnly&&!ma?.active)){ const cost=computeAstralCost(a,o,oa); items.push({k:"dep",cost,v:cost*8+(oa?20:10)}); }
+  }
+  if(a&&a.active&&!a.wasOA&&a.oaCost!==undefined){ const cost=computeAstralCost(a,o,true); items.push({k:"oa",cost,v:cost*5+10}); }
+  if(ma&&ma.active){ const cost=astralCloseCost(ma); items.push({k:"close",cost,v:ma.wasOA?45:25}); }
+  const n=Math.min(items.length,13), room=room0; let best={v:0,m:0,cost:0};
+  for(let m=1;m<(1<<n);m++){
+    let cost=0,v=0,crs=0;
+    for(let i=0;i<n;i++) if(m&(1<<i)){ cost+=items[i].cost; v+=items[i].v; if(items[i].k==="cr") crs++; }
+    if(cost<=mana&&crs<=room&&v>best.v) best={v,m,cost};
+  }
+  const pick=items.filter((_,i)=>best.m&(1<<i)), has=k=>pick.some(x=>x.k===k);
+  return {spells:new Set(pick.filter(x=>x.k==="sp").map(x=>x.c.uid)),creatures:new Set([...pick.filter(x=>x.k==="cr").map(x=>x.c.uid),...forcedCr.map(c=>c.uid)]),deploy:has("dep"),oa:has("oa"),close:has("close"),cost:best.cost+forcedCost};
+}
+function aiPlaySpells(o, onDone=()=>{}){
+  if(aiSlotPickPending()){ setTimeout(()=>aiPlaySpells(o,onDone),250); return; }   // 自分が枠を選び終わるまで待つ
+  const me=STATE.me;
+
+  // 優先: 自分の場にトークンがある場合、4コストで破壊する（フィールドを空けるため）
+  const myTokens=o.battle.filter(c=>c.isToken);
+  // 〈劇場〉が表向きで終演の時刻を持っている間は、トークンを温存する（終演の時刻でまとめて破壊する）
+  const holdTokens=o.hand.some(c=>c.cardId==="SHUEN_NO_JIKOKU")&&o.astral[0]?.active&&!!(o.astral[0].name&&o.astral[0].name.includes("劇場"));
+  if(myTokens.length>0&&!holdTokens){
+    const freeMana=o.manaAvailable;
+    if(freeMana-(o._aiPlan?o._aiPlan.cost:0)>=3){   // 計画の残りマナでだけ、自分のトークンを片付ける
+      o.manaAvailable-=3;
+      tryDestroy(myTokens[0]);
+      showMessage("AI トークン起動破壊："+myTokens[0].name+"を破壊（コスト3）");
+      render(); onDone(); return;
+    }
+  }
+
+  // 使用する呪文リストを先に確定（判定ロジックは元のまま）
+  const toPlay=[];
+  const spells=o.hand.filter(c=>c.type==="spell"&&aiCanPlay(c,o));
+  for(const sp of spells){
+    let worthPlaying=aiSpellWorth(sp,o);
+    if(o._aiPlan&&!o._aiPlan.spells.has(sp.uid)) worthPlaying=false;   // 計画に入っていない呪文は使わない
     if(!worthPlaying) continue;
     const cost=getEffectiveCost(sp,o);
     const reserved=toPlay.reduce((a,x)=>a+x.cost,0);
@@ -8489,7 +9025,7 @@ function aiPlayCreatures(o, onDone=()=>{}){
   if(aiSlotPickPending()){ setTimeout(()=>aiPlayCreatures(o,onDone),250); return; }   // 自分が枠を選び終わるまで待つ
   if(o.battle.length>=5||isActionLocked()){ onDone(); return; }
   const fromHand=o.hand
-    .filter(c=>c.type==="creature"&&aiCanPlay(c,o))
+    .filter(c=>c.type==="creature"&&aiCanPlay(c,o)&&(!o._aiPlan||o._aiPlan.creatures.has(c.uid)))
     .sort((a,b)=>getEffectiveCost(b,o)-getEffectiveCost(a,o));
   const fromGrave=niflheimGraveActive(o)?o.grave
     .filter(c=>isShadowArtsCreature(c)&&aiCanPlay(c,o))
@@ -8554,13 +9090,17 @@ function aiTurn(){
   // 1. マナチャージ
   aiCharge(o);
   aiUseAmbraOA(o);
+  o._aiPlan=aiPlanTurn(o);   // このターンに使うカードを、得点で先に決める
   render();
 
   // 2. アストラル展開（アニメーション付き）→ 3. 呪文（アニメーション付き）→ 4. 召喚（アニメーション付き）→ 攻撃
-  aiPlayAstral(o, ()=>{
-    aiPlaySpells(o, ()=>{
+  // 呪文 → 召喚 → 余ったマナでアストラル（展開・収束・OA化）→ 攻撃
+  aiPlaySpells(o, ()=>{
+    render();
+    aiPlayCreatures(o, ()=>{
       render();
-      aiPlayCreatures(o, ()=>{
+      aiPlayAstral(o, ()=>{
+        o._aiPlan=null;
         render();
         scheduleAiAttack(0,1000);
       });
@@ -8605,13 +9145,12 @@ function aiAttackStep(index){
     tapMana(o,1); logGigaroaTax(o,true); showMessage("大命樹ギガロアOA：AIのマナを1消費");
   }
   // 未タップかつ召喚酔いなしのクリーチャーリスト
-  const attackers=o.battle.filter(c=>canAttackNow(c)&&(c.summonedAt<STATE.turnCount||hasSA(c)));
+  const attackers=o.battle.filter(c=>canAttackNow(c)&&c._aiSkipTurn!==STATE.turnCount&&(c.summonedAt<STATE.turnCount||hasSA(c)));
   if(attackers.length===0){setTimeout(endAiTurn,500);return;}
 
-  const attacker=attackers[0];
   const NEXT=0;
-  const plan=aiBuildPlan(attacker,attackers,AI_THREAT);
-  if(!plan||!plan.length){ attacker.attackCount=attackLimitOf(attacker); attacker.attacked=true; scheduleAiAttack(NEXT,200); return; }
+  const {attacker,plan}=aiPickAttack(attackers,AI_THREAT);
+  if(!plan||!plan.length){ attacker._aiSkipTurn=STATE.turnCount; scheduleAiAttack(NEXT,200); return; }   // 攻撃しないと決めたcrは「攻撃済み」にせず、このターンだけ候補から外す
   o.attacksThisTurn=(o.attacksThisTurn||0)+1;
   STATE.aiPlan={uid:attacker.uid,plan};
   const first=plan[0];
@@ -8640,6 +9179,7 @@ function endAiTurn(){
   returnOnTurnEndOf("opp"); // AIのターン終了時：「相手ターンの終わりに手札に戻る」付与
   // destroyOnTurnEndIfAttacked: AI側の遊撃隊もターン終了時破壊（召喚ターンのみ）
   STATE.opp.battle.filter(c=>c.destroyOnTurnEndIfAttacked&&c.attackedThisTurn&&c.summonedAt===STATE.turnCount).forEach(c=>{ tryDestroy(c); showMessage(c.name+"：ターン終了時自壊"); });
+  kairaiRevert();
   // returnToHandOnTurnEnd: AI側も手札に戻す（付与フラグもリセット）
   STATE.opp.battle.filter(c=>c.returnToHandOnTurnEnd).forEach(c=>{
     c.speedAttacker=false; c.cantBeBlocked=false; c.returnToHandOnTurnEnd=false;
@@ -9043,6 +9583,8 @@ function resolveSpellCore(card,player,source){
         const chosen=aiPick(oppCreaturesInMana);
         moveCard(chosen.card,"mana","battle",opp,{freeSummon:true});
         showMessage(chosen.card.name+" を相手の場に出した");
+        render();
+        playSummonAnimation(chosen.card,opp,()=>{ handleSummonEffectsWithAmbra(chosen.card,opp); render(); });   // 出た時の効果も起動する
         break;
       }
       STATE.actionStack.push({
@@ -9051,6 +9593,8 @@ function resolveSpellCore(card,player,source){
         onSelect:(c)=>{
           moveCard(c,"mana","battle",opp,{freeSummon:true});
           showMessage(c.name+" を相手の場に出した");
+          render();
+          playSummonAnimation(c,opp,()=>{ handleSummonEffectsWithAmbra(c,opp); render(); });   // 出た時の効果も起動する
         }
       });
       openOppManaViewForAction(opp, oppCreaturesInMana.map(m=>m.card), "出すクリーチャーを選択");
@@ -9656,7 +10200,7 @@ function resolveSpellCore(card,player,source){
       const targets150=foeBattle(opp).filter(c=>c.power<=150);
       if(targets150.length===0){showMessage("噴火：対象なし");break;}
       fxSeq([(next)=>{
-        if(aiCtl(player)){ fxDestroyStep([targets150.reduce((a,b)=>a.power>=b.power?a:b)],next); return; }
+        if(aiCtl(player)){ fxDestroyStep([targets150.reduce((a,b)=>getPower(a,opp)>=getPower(b,opp)?a:b)],next); return; }
         STATE.actionStack.push({
           type:"SELECT_TARGET",source:"FUNSHOUKA",player,
           filter:(c,own,loc)=>own!==player&&loc==="battle"&&c.power<=150,
@@ -9706,6 +10250,47 @@ function resolveSpellCore(card,player,source){
           pickFor(player,"SLOT",(done)=>openSlotChooser({card:{name:"傀儡トークン",uid:"tmp-token"},mode:'place',board:opp,allowed:freeSlots,title:'✦ 相手の枠を選択（傀儡トークンを置く）',onPick:(i)=>done(i),onCancel:()=>done(freeSlots[0])}),(i)=>put(i));
         }
       ]);
+      break;
+    }
+    case "IKENIE_SHOUTEN":{
+      // 自分のcrを2体破壊して発動 → カードを2枚引く
+      const mine=()=>aiSacrificable(player);   // 観客マネキン・傀儡の佳境でクリーチャーになったトークンも含む
+      if(mine().length<2){ showMessage("生贄昇天：クリーチャーが2体いない"); break; }
+      const picked=[];
+      const finish=(next)=>fxDestroyStep(picked,()=>{ draw(player); draw(player); render(); next(600); });
+      fxSeq([(next)=>{
+        if(aiCtl(player)){ picked.push(...mine().sort((a,b)=>getPower(a,player)-getPower(b,player)).slice(0,2)); finish(next); return; }
+        const pickOne=()=>{
+          STATE.actionStack.push({
+            type:"SELECT_TARGET",source:"IKENIE_SHOUTEN",player,allowToken:true,
+            filter:(c,own,loc)=>own===player&&loc==="battle"&&mine().includes(c)&&!picked.includes(c),
+            onSelect:(tgt)=>{
+              const si=STATE.actionStack.findIndex(a=>a.source==="IKENIE_SHOUTEN");
+              if(si!==-1) STATE.actionStack.splice(si,1);
+              picked.push(tgt);
+              if(picked.length<2) pickOne(); else finish(next);
+            }
+          });
+          render();
+        };
+        pickOne();
+      }]);
+      break;
+    }
+    case "KUGUTSU_KAKYO":{
+      // このターン、自分の傀儡トークンを［無属0コスト cr 300］として扱い、攻撃できる（ターン終了時に元のトークンへ戻る）
+      const toks=player.battle.filter(c=>c.isToken&&c.name==="傀儡トークン");
+      if(!toks.length){ showMessage("傀儡の佳境：傀儡トークンがいない"); break; }
+      toks.forEach(t=>{ t.isToken=false; t._kairai=true; t.type="creature"; t.power=300; t.cost=0; t.civilization=null; t.cantAttack=false; });
+      render();
+      break;
+    }
+    case "JOUKA_NO_HIKARI":{
+      // お互いの場にある、元のカードタイプがcrでないカード（トークン・アストラル）を全て破壊する
+      const targets=[...player.battle,...opp.battle].filter(c=>c.isToken||c._kairai);
+      const astrals=[player,opp].filter(P=>P.astral[0]&&P.astral[0].active);
+      if(!targets.length&&!astrals.length){ showMessage("浄化の光：対象なし"); break; }
+      fxSeq([(next)=>fxDestroyStep(targets,()=>{ astrals.forEach(P=>closeAstral(P,"浄化の光")); render(); next(500); })]);
       break;
     }
     case "KUGUTSU_HAKAI":{
@@ -9993,9 +10578,9 @@ function onAstralActivate(astral,player){
         (next)=>{ if(player===STATE.me) fxRevealStep(_gview,next); else next(300); },
         (next)=>{
           const woods=_gview.filter(c=>c.civilization===CIV.JUKAI&&player.deck.includes(c));
-          woods.forEach(c=>{ const i=player.deck.indexOf(c); if(i!==-1){ player.deck.splice(i,1); addToMana(player,c,false); } });
+          woods.forEach(c=>{ const i=player.deck.indexOf(c); if(i!==-1){ player.deck.splice(i,1); addToMana(player,c,true); } });   // 使用可能マナは増えない
           shuffleDeck(player.deck);
-          showMessage("大命樹ギガロア：木属性"+woods.length+"枚をマナへ（山札をシャッフル）");
+          showMessage("大命樹ギガロア：木属性"+woods.length+"枚をマナへ（使用可能マナは増えない・山札をシャッフル）");
           render(); next(400);
         }
       ]);
@@ -10445,7 +11030,7 @@ function handleSummonEffectsCore(card,player){
         fxLater(650,()=>{
           if(player.battle.includes(t)&&player.battle.includes(card)){
             const _s=t.slot; t.slot=card.slot; card.slot=_s; t._slotChosen=true; card._slotChosen=true;
-            logEvent(logSide(player),'info',card,'コンタカ：'+t.name+'と位置を入れ替えた');
+            logEvent(logSide(player),'info',card,'コンタカ：'+t.name+'と位置を入れ替えた'); showEffectBanner(card,logSide(player),'all',null,'none');
             window.showMessage("コンタカ："+t.name+"と位置を入れ替え");
           }
           render(); next(300);
@@ -10629,18 +11214,35 @@ function handleSummonEffectsCore(card,player){
     }
 
     // ── 無属: ラクリマエ ─────────────────────────────────────────────────
+    case "RANSLOT":{
+      const dig=()=>1+Math.floor(gameRand(playerIndex(player))*7);   // 2台で同じ結果になる共通乱数（持ち主の番号の列）
+      const n=dig()*100+dig()*10+dig();
+      card.power=n; card._ransuRolling=true;   // 数字は先に確定（対人戦でも2台で同じ値）。画面に見せるのは演出のあと
+      STATE.fxBusy=(STATE.fxBusy||0)+1; inputLock(true); let _rd=false;   // スロット演出の間も、操作をロック
+      const _ransuDone=()=>{
+        if(_rd) return; _rd=true; card._ransuRolling=false; STATE.fxBusy=Math.max(0,(STATE.fxBusy||0)-1); inputLock(false);
+        logEvent(player===STATE.me?'me':'opp','ability',card,'乱数回転：パワーが '+n+' になった');
+        window.showMessage("乱数回転機：パワー "+n);
+        render();
+        _fxFlush();   // 演出の終了を待っている処理（登場時効果・呪文の続き）を進める
+      };
+      setTimeout(_ransuDone,4000);   // 演出が止まっても、4秒で自動解除
+      try{ playRansuSlotAnim(n,_ransuDone); }catch(e){ _ransuDone(); }
+      break;
+    }
     case "RAKURIMAE":{
-      // 出た時、お互いの場に傀儡トークンを2つ置く
+      // 出た時：相手の場に傀儡トークンを3つ、自分の場に可能な限り傀儡トークンを置く
       const opp=(player===STATE.me)?STATE.opp:STATE.me;
-      createTokenSlot(player,"傀儡トークン",0,{},()=>createTokenSlot(player,"傀儡トークン",0,{},()=>
-        createTokenSlot(opp,"傀儡トークン",0,{},()=>createTokenSlot(opp,"傀儡トークン",0,{},()=>render()))));
+      const fillTokens=(P,n)=>{ ensureSlots(P); [0,1,2,3,4].filter(i=>!P.battle.some(c=>c.slot===i)).slice(0,n).forEach(slot=>createToken("傀儡トークン",0,P,{slot,_slotChosen:true})); };
+      fillTokens(opp,3); fillTokens(player,5);
+      render();
       break;
     }
   }
 }
 
 // 登場時効果：効果を持つクリーチャーは、発動の間まず金色に光らせてから処理する（複数あれば順番に）
-const CIP_IDS=new Set(["GOUUFURASHI","TECHAMI","KOTONARI","SHAJIKUMO","KONTAKA","L_MAGNET","HIKARI_JUZU","ONIGUMO","ARCA","AYATSURI_NINGYO","CORTA","CUP_SPOON","DEKA_TOKAGE","GRANDMABRAIN","HIIRAGI","HITO_KAGE","IFRIT_TOKAGE","JIBAKU_TOKAGE","JUKAI_ATAKO","JUKAI_ONIA","JUKAI_SARIO","JUKAI_SUISEN","KAGE_FUNA","KASHIDASHI_REGISTER","LION_NINGYO","MAGMA_TOKAGE","MIGAWARI_NINGYO","MONI","MURNA","RAKURIMAE","ROW","SCHOOL_NEWBIE","SCHOOL_SENIOR","SENTINEL","SHAL","STAR_MESSENGER","STAR_PULSE","STEALTH_TURTLE","WAROF","JOUHARU","CIRCLER","FUNEN_GOMI","LUNAPRENA"]);
+const CIP_IDS=new Set(["RANSLOT","GOUUFURASHI","TECHAMI","KOTONARI","SHAJIKUMO","KONTAKA","L_MAGNET","HIKARI_JUZU","ONIGUMO","ARCA","AYATSURI_NINGYO","CORTA","CUP_SPOON","DEKA_TOKAGE","GRANDMABRAIN","HIIRAGI","HITO_KAGE","IFRIT_TOKAGE","JIBAKU_TOKAGE","JUKAI_ATAKO","JUKAI_ONIA","JUKAI_SARIO","JUKAI_SUISEN","KAGE_FUNA","KASHIDASHI_REGISTER","LION_NINGYO","MAGMA_TOKAGE","MIGAWARI_NINGYO","MONI","MURNA","RAKURIMAE","ROW","SCHOOL_NEWBIE","SCHOOL_SENIOR","SENTINEL","SHAL","STAR_MESSENGER","STAR_PULSE","STEALTH_TURTLE","WAROF","JOUHARU","CIRCLER","FUNEN_GOMI","LUNAPRENA"]);
 const _cipQueue=[]; let _cipRunning=false;
 function handleSummonEffects(card,player){
   // テキストに「出た時」を持つクリーチャーだけを光らせる（それ以外は従来どおり即処理）
@@ -10927,6 +11529,7 @@ function moveCard(card,fromZone,toZone,owner,meta={}){
     showMessage("バトルゾーンが満員のため、"+card.name+"は出ずに墓地に置かれる");
     toZone="grave";
   }
+  if(fromZone==="battle"&&toZone!=="battle"&&card.cardId==="RANSLOT"){ card.power=0; card._ransuRolling=false; }   // 乱数回転機：場を離れたらパワーをリセット
   const from=owner[fromZone]; const to=owner[toZone];
   if(!from||!to){console.warn("Invalid zone:",fromZone,toZone);return;}
   if(fromZone==="mana"){
@@ -10997,6 +11600,8 @@ function getOwner(card){
   if(chk(STATE.me)) return STATE.me; if(chk(STATE.opp)) return STATE.opp; return null;
 }
 
+function aiSacrificable(P){ return P.battle.filter(c=>(c.type==="creature"&&!c.isToken)||c._kairai||(c.isToken&&tokenActsAsCr(P))); }
+function kairaiRevert(){ [STATE.me,STATE.opp].forEach(P=>P.battle.filter(c=>c._kairai).forEach(c=>{ c._kairai=false; c.isToken=true; c.type="token"; c.power=0; c.cantAttack=true; c.untargetable=false; })); }
 // ラクリマエがどちらかの場にいるか（トークン攻撃制限はラクリマエが場にいる間のみ有効）
 function isRakurimaeInPlay(){
   return STATE.me.battle.some(c=>c.cardId==='RAKURIMAE')||STATE.opp.battle.some(c=>c.cardId==='RAKURIMAE');
@@ -11036,6 +11641,7 @@ function bakunitroBomberTrigger(owner){
   });
 }
 function tryDestroy(card){
+  if(card&&card._kairai){ card._kairai=false; card.isToken=true; card.type="token"; card.untargetable=false; }   // 傀儡の佳境：破壊されたらトークンとして消える
   if(!card) return false;
   const owner=getOwner(card); if(!owner||!owner.battle.includes(card)) return false;
   // トークン: 破壊時はゲームから消滅（墓地に行かない）+ グローバルカウンター加算（終演の時刻用）
@@ -11499,6 +12105,8 @@ function canPlay(card,player){
   if(!STATE.isMyTurn&&player===STATE.me) return false;
   // 終演の時刻: 自分の〈劇場〉と名にあるアストラルが表向きでなければ発動できない
   if(card.requireOwnTheater){ const ta=player.astral[0]; if(!(ta&&ta.active&&ta.name&&ta.name.includes("劇場"))) return false; }
+  if(card.requireOwnRakurimae&&!player.battle.some(c=>c.cardId==='RAKURIMAE')) return false;   // 傀儡の佳境
+  if(card.sacrificeCast&&aiSacrificable(player).length<card.sacrificeCast) return false;   // 生贄昇天
   if(STATE.interruptLock) return false;
   // ラクリマエが場にいる間、クリーチャーを出せない（トークンは可）
   if(card.type==='creature'&&!card.isToken&&player.battle.some(c=>c.cardId==='RAKURIMAE')) return false;
@@ -11587,10 +12195,15 @@ function logEvent(actor,kind,card,label,sub,opts){
     return;
   }
   GAME_LOG.push({turn:STATE.turnCount,actor,kind,depth:(LOG_ROOT.has(kind)&&!opts.child)?0:1,card:logSnap(card,opts.hidden),label:label||'',sub:sub||'',text:''});
+  // カードの効果・起動のログには、そのカードのテキストのバナーも出す（直前に同じカードのバナーを出していれば出さない）
+  if(kind==='ability'&&card&&!opts.hidden){
+    const seen=(window._bnSeen||{})[card.uid];
+    if(!(seen&&Date.now()-seen<2000)){ try{ showEffectBanner(card,actor,'all',null,'none'); }catch(e){} }
+  }
 }
 // 簡易表示：発動したカードの名前と効果を右上に出す（数秒で消える）
 function effectLinesOf(card,mode,side,only){
-  let t=(CARD_DB[card.cardId]&&CARD_DB[card.cardId].text)||card.text||'';
+  let t=(CARD_DB[card.cardId]&&CARD_DB[card.cardId].text)||card.text||(card.name==='傀儡トークン'?'・③を支払うことで、このトークンを破壊できる。':'');
   t=t.replace(/^【[^】]*】(<br>)?/,'');
   let lines=t.split('<br>').map(x=>x.replace(/<[^>]+>/g,'').trim()).filter(Boolean);
   if(mode==='cip'){ const f=lines.filter(l=>/出た時|場を移動した時/.test(l)); if(f.length) lines=f; }
@@ -11642,6 +12255,7 @@ function logGigaroaTax(attackerOwner,paid){
 function showEffectBanner(card,side,mode,only,logOpt){
   if(!card) return;
   const lines=effectLinesOf(card,mode||'all',side,only); if(!lines.length) return;
+  (window._bnSeen=window._bnSeen||{})[card.uid]=Date.now();
   // 出た時／攻撃する時の効果と、「今回発動した効果だけ」を指定した常時効果は、ログにも残す（呪文の使用・アストラルの展開は、それぞれ別にログがある）
   if(logOpt!=='none'&&(logOpt||mode==='cip'||mode==='attack'||only)) logEffectUse(card,side,mode,only,logOpt==='root');
   let box=document.getElementById('effect-banners');
@@ -12979,8 +13593,27 @@ function dbOpenDetail(id) {
   applyFaceToBox(box,card,detailTextHTML(card),card.type==='creature'?card.power:null);
   const st=document.getElementById('db-dt-stats');
   st.innerHTML=card.power?`<span class="db-dt-pow">⚔ ${card.power}</span>`:'';
+  dbSetupTokenPeek(card);
   document.getElementById('db-detail-overlay').classList.add('visible');
 }
+// テキストに「傀儡トークン」がある呪文・クリーチャーは、後ろに傀儡トークンのカードを重ねて見せる
+const KUGUTSU_TOKEN_CARD={ name:"傀儡トークン", type:"token", cost:0, civilization:null, text:"・③を支払うことで、このトークンを破壊できる。" };
+function dbSetupTokenPeek(card){
+  const stage=document.getElementById('db-detail-stage'); if(!stage) return;
+  stage.classList.remove('db-swapped');
+  const has=!!(card&&card.text&&card.text.includes('傀儡トークン'));
+  stage.classList.toggle('has-token',has);
+  if(!has) return;
+  const T=KUGUTSU_TOKEN_CARD, tb=document.getElementById('db-token-box');
+  tb.className='db-detail-box dt-token';
+  tb.style.backgroundImage="linear-gradient(180deg,#1a1e2c,#06070d 88%)";
+  document.getElementById('tk-cost').textContent=T.cost;
+  document.getElementById('tk-name').textContent=T.name;
+  document.getElementById('tk-meta').textContent='トークン';
+  document.getElementById('tk-text').innerHTML=T.text;
+  try{ applyFaceToBox(tb,T,T.text,null); }catch(e){}
+}
+function dbSwapToken(){ const st=document.getElementById('db-detail-stage'); if(st) st.classList.toggle('db-swapped'); }
 function dbSetCoverFromDetail(){
   const id=dbDetailCardId; if(!id) return;
   const inDeck=(CARD_DB[id].type==='astral')?(dbAstral===id):((dbDeck[id]||0)>0);
@@ -13994,7 +14627,13 @@ const SFX_LIST=[
   "phase",        // フェイズが進んだ時
   "warning",      // 警報（U3精鋭部隊など）
   "win",          // 勝利
-  "lose"          // 敗北
+  "lose",         // 敗北
+  // ── 専用の演出 ──
+  "curtain_fall", // 終演の時刻：幕が降りる演出
+  "slot_lever",   // 乱数回転機：レバーが降りた時
+  "slot_spin",    // 乱数回転機：数字が回っている間（最後の1桁が止まったら止める）
+  "slot_seven",   // 乱数回転機：7が確定した時（7が止まるたびに鳴る）
+  "slot_jackpot"  // 乱数回転機：777が確定した時
 ];
 const SFX_FILES={}; SFX_LIST.forEach(n=>{ SFX_FILES[n]="audio/se_"+n+".mp3"; });
 SFX_FILES.deck_decide="audio/se_deck_save.mp3";   // 以前の「デッキ保存」の音のファイルをそのまま使う。名前を変えたい時は、ここを書き換える
@@ -14360,8 +14999,8 @@ const NET={
           case "THEATER":
             if(!(a&&a.active&&a.cardId==="KUGUTSU_THEATER")||o.theaterUsedTurn===STATE.turnCount||o.battle.length>=5) return false;
             o.theaterUsedTurn=STATE.turnCount; announceAstralAbility(o,/1ターンに1度/); createTokenSlot(o,"傀儡トークン",0,{},()=>createTokenSlot(o,"傀儡トークン",0,{},()=>render())); return true;
-          case "TOKEN_DESTROY": { const t=o.battle.find(c=>c.uid===d.uid&&c.isToken); if(!t||!tapMana(o,4)) return false;
-            logEvent(logSide(o),'ability',t,'起動：マナ4を払って破壊した'); tryDestroy(t); showMessage(t.name+"：起動し破壊した！"); render(); return true; }
+          case "TOKEN_DESTROY": { const t=o.battle.find(c=>c.uid===d.uid&&c.isToken); if(!t||!tapMana(o,3)) return false;
+            logEvent(logSide(o),'ability',t,'起動：マナ3を払って破壊した'); tryDestroy(t); showMessage(t.name+"：起動し破壊した！"); render(); return true; }
           case "AMBRA_OA": {
             if(!(a&&a.active&&a.cardId==="AMBRA_SCHOOL")||o.ambraOAUsedThisTurn) return false;
             o.ambraOAUsedThisTurn=true;
@@ -14499,7 +15138,7 @@ const OPP_CTRL={
   },
   // ③ 割られたサイドのカウンターを、相手が使うか → cb(true/false)
   counterDecision(b,cb){
-    if(!this.isRemote()) return cb(true);   // AIは必ず使う
+    if(!this.isRemote()) return cb(aiCounterWorth(b.card,b.player));   // AIは意味がある時だけ使う
     this._wait("counter",{card:b.card.uid},cb);
   },
   // ④ 相手側の効果の選択（手札・マナ・場などから選ぶ場面）
