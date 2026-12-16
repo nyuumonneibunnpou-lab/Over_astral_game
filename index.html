@@ -3489,7 +3489,7 @@ const CARD_DB = {
   // 呪文
   RENTAL_SHIORI:   { name:"レンタル栞",     type:"spell", cost:1, civilization:CIV.SHINKAI, text:"・相手の墓地のカードを2枚選び、山札の下に戻す" },
   GIGAROA_ZENSHU:  { name:"ギガロア 言い伝え全集", type:"spell", cost:2, civilization:CIV.SHINKAI, text:"・自分の〈ギガロア 言い伝え全集〉以外の墓地のカードを2枚選び、山札の一番下に戻す。" },
-  SARU_KAGE:       { name:"らくらく影術基礎", type:"spell", cost:3, civilization:CIV.SHINKAI, text:"・手札を1枚捨てる。その後自分は墓地にあるコスト2以下のcrを1体出す。" },
+  SARU_KAGE:       { name:"らくらく影術基礎", type:"spell", cost:3, civilization:CIV.SHINKAI, text:"・手札を1枚捨てる。その後自分は墓地にあるコスト2以下のクリーチャーを1体出す。" },
   SHIHON_KOKATSU:  { name:"資本と枯渇",     type:"spell", cost:3, civilization:CIV.SHINKAI, text:"・カードを3枚まで、いずれかのプレイヤーの墓地から選ぶ。そのプレイヤーは、それらを自身の山札に加え、シャッフルする。\n・カードを1枚引く。" },
   U3_DIAGRAM:      { name:"U3部隊、図解！", type:"spell", cost:4, civilization:CIV.SHINKAI,
                      u3DiagramDiscount:true, text:"・ゲーム開始以外でこのカードが山札から手札に加わったターン、このカードのコストは②になる。\n・手札を1枚捨てる。その後、カードを2枚引く。" },
@@ -3500,16 +3500,16 @@ const CARD_DB = {
   STAR_PULSE:      { name:"星研究 パルス",  type:"creature", cost:4, power:250, civilization:CIV.SEIKAI, tribe:["STAR"],
                      text:"・各ターン、このcrの隣に初めて出た「星」crは、出たターンに相手プレイヤーを攻撃できる。" },
   STAR_BEACON:     { name:"星の発光記録", type:"spell", cost:6, civilization:CIV.SEIKAI, tribe:["STAR"], counter:true,
-                     text:"・カウンター\n・手札から「星」crを1体場に出す。そのcrは、相手ターンの終わりに手札に戻る。" },
+                     text:"・カウンター\n・手札から「星」クリーチャーを1体場に出す。そのcrは、相手ターンの終わりに手札に戻る。" },
   COMET_FALL:      { name:"隕星落下",       type:"spell", cost:7, civilization:CIV.SEIKAI, tribe:["STAR"],
-                     text:"・カードを1枚引く。\n・手札から「星」crを1体出す。そのcrに「SA」「選ばれない」「ターン終了時に手札に戻る」を与える。" },
+                     text:"・カードを1枚引く。\n・手札から「星」クリーチャーを1体出す。そのクリーチャーに「SA」「選ばれない」「ターン終了時に手札に戻る」を与える。" },
 
   // ── 新規追加カード ───────────────────────────────────────────────────────
   HOSHI_YASURAGI: { name:"星の安らぎ",     type:"spell",    cost:4, civilization:CIV.SEIKAI,
                     requireGrave10:true,
                     text:"お互いの墓地に、カードが合計10枚以上あれば発動できる。お互いの墓地にある呪文を全て持ち主の山札に戻す。" },
-  GATE_GUARDIAN:  { name:"サモンガードナー", type:"creature", cost:4, power:150, civilization:null, text:"・お互い、crを召喚するコストは少なくならない。" },
-  JOKA_NO_HIKARI: { name:"浄化の光",       type:"spell",    cost:3, civilization:CIV.SEIKAI, text:"・お互いの場にあるcrでないカードを全て破壊する。" },
+  GATE_GUARDIAN:  { name:"サモンガードナー", type:"creature", cost:4, power:150, civilization:null, text:"・お互い、クリーチャーを召喚するコストは少なくならない。" },
+  JOKA_NO_HIKARI: { name:"浄化の光",       type:"spell",    cost:3, civilization:CIV.SEIKAI, text:"・お互いの場にあるクリーチャーでないカードを全て破壊する。" },
   MORI_NO_KEMONO: { name:"森の獣",         type:"creature", cost:4, power:250, civilization:CIV.JUKAI,
                     afterAttackGoToMana:true, text:"・攻撃した後、マナゾーンに置かれる。" },
   UGOKU_SEKIZO:   { name:"動く彫刻",       type:"creature", cost:3, power:200, civilization:null,
@@ -3517,9 +3517,9 @@ const CARD_DB = {
 
   KUGUTSU_THEATER:{ name:"傀儡の劇場", type:"astral", cost:3, oaCost:5, civilization:null, text:"通常:③\n・1ターンに1度、自身の場に傀儡トークンを2つ生成できる。\nOA:⑤\n・各ターン初めて自分の場に傀儡トークンが生成された時、相手の場に傀儡トークンを1つ生成する。" },
   RAKURIMAE:      { name:"道化人形 ラクリマエ", type:"creature", cost:5, power:500, civilization:null,
-                    sacrificeSummon:5, text:"・自分のcrを5体破壊して召喚する。\n・自分はcrを出せない。\n・出た時、相手の場に傀儡トークンを3つ、自分の場に可能な限り傀儡トークンを置く。\n・トークンが2つ以上あるプレイヤーは、攻撃をできない。" },
-  UGOKANU_GYOKUZA:{ name:"動かぬ玉座",     type:"spell",    cost:5, civilization:null, text:"・相手crを1体手札に戻す。\n・相手の枠を1つ選び、そこに傀儡トークンを1つ置く。" },
-  RANSLOT:        { name:"乱数回転機",     type:"creature", cost:5, power:0, civilization:CIV.SEIKAI, text:"・出た時、111〜777までの数字をランダムに決める。その数字は、このcrのパワーになる。\n・攻撃時、このcrのパワーに7が入っていればカードを1枚引く。パワーが777ならゲームに強制勝利する。" },
+                    sacrificeSummon:5, text:"・自分のクリーチャーを5体破壊して召喚する。\n・自分はクリーチャーを出せない。\n・出た時、相手の場に傀儡トークンを3つ、自分の場に可能な限り傀儡トークンを置く。\n・トークンが2つ以上あるプレイヤーは、攻撃をできない。" },
+  UGOKANU_GYOKUZA:{ name:"動かぬ玉座",     type:"spell",    cost:5, civilization:null, text:"・相手クリーチャーを1体手札に戻す。\n・相手の枠を1つ選び、そこに傀儡トークンを1つ置く。" },
+  RANSLOT:        { name:"乱数回転機",     type:"creature", cost:5, power:0, civilization:CIV.SEIKAI, text:"・出た時、111〜777までの数字をランダムに決める。その数字は、このクリーチャーのパワーになる。\n・攻撃時、このクリーチャーのパワーに7が入っていればカードを1枚引く。パワーが777ならゲームに強制勝利する。" },
   IKENIE_SHOUTEN: { name:"生贄昇天",       type:"spell",    cost:3, civilization:null, sacrificeCast:2, text:"・自分の場のクリーチャーを2体破壊して発動する。\n・カードを2枚引く。" },
   KUGUTSU_KAKYO:  { name:"傀儡の佳境",     type:"spell",    cost:7, civilization:null, requireOwnRakurimae:true, text:"・自分の場に「道化人形 ラクリマエ」がいるなら発動できる。\n・このターン、自分の場の「傀儡トークン」は、［無属0コスト クリーチャー300］として扱い、攻撃できる。" },
   JOUKA_NO_HIKARI:{ name:"浄化の光",       type:"spell",    cost:3, civilization:CIV.SEIKAI, counter:true, text:"・カウンター\n・お互いの場にある、元のカードタイプがクリーチャーでないカードを全て破壊する。" },
@@ -3554,7 +3554,7 @@ const CARD_DB = {
                      onDestroyHunt:true, text:"・破壊された時、相手のパワー250以下のクリーチャー1体を破壊する。" },
   ONIGUMO:         { name:"鬼蜘蛛", type:"creature", cost:4, power:200, civilization:CIV.ENKAI,
                      text:"・出た時、相手のコスト3以下のcrを1体破壊する。" },
-  HEATTOKAGE:      { name:"ヒートカゲ",       type:"creature", cost:3, power:200, civilization:CIV.ENKAI, tribe:["TOKAGE"],
+  HEATTOKAGE:      { name:"ヒートカゲ",       type:"creature", cost:3, power:250, civilization:CIV.ENKAI, tribe:["TOKAGE"],
                      speedAttacker:true, text:"・SA" },
 
   // ── 火属 / U3 / トカゲ ────────────────────────────────────────────────
@@ -5480,12 +5480,12 @@ const CARD_FLAVOR={
   HOSHI_YASURAGI:"",            // 星の安らぎ（光属 呪文）
   GATE_GUARDIAN:"",             // サモンガードナー（ CR）
   JOKA_NO_HIKARI:"",            // 浄化の光（光属 呪文）
-  MORI_NO_KEMONO:"おっと、森に帰る時間だ",            // 森の獣（木属 CR）
+  MORI_NO_KEMONO:"",            // 森の獣（木属 CR）
   UGOKU_SEKIZO:"",              // 動く彫刻（ CR）
   KUGUTSU_THEATER:"",           // 傀儡の劇場（ アストラル）
   RAKURIMAE:"ここに、終わりは無い",                 // 道化人形 ラクリマエ（ CR）
   UGOKANU_GYOKUZA:"",           // 動かぬ玉座（ 呪文）
-  RANSLOT:"信じる者に、奇跡は舞い降りた。",                   // 乱数回転機（光属 CR）
+  RANSLOT:"",                   // 乱数回転機（光属 CR）
   IKENIE_SHOUTEN:"",            // 生贄昇天（ 呪文）
   KUGUTSU_KAKYO:"",             // 傀儡の佳境（ 呪文）
   JOUKA_NO_HIKARI:"",           // 浄化の光（光属 呪文）
@@ -5511,7 +5511,7 @@ const CARD_FLAVOR={
   U3_HQ:"",                     // U3部隊本拠地（火属 アストラル）
   SOJITSUHA:"",                 // ソジツハ（水属 CR）
   SENRYOZAME:"",                // 千両鮫（水属 CR）
-  TECHAMI:"大漁大漁！",                   // 大漁 テチャミー（水属 CR）
+  TECHAMI:"",                   // 大漁 テチャミー（水属 CR）
   KOTONARI:"",                  // 採掘者 コトナリ（水属 CR）
   SUIRYU_SCREW:"",              // スイリュー・スクリュー（水属 呪文）
   NAGURIPASS:"",                // 闘神 ナグリパス（火属 CR）
@@ -5519,8 +5519,8 @@ const CARD_FLAVOR={
   GUNSEI_KINOKO:"",             // 群生するキノコ（木属 CR）
   SHAJIKUMO:"",                 // 原始 シャジクモ（木属 CR）
   NIGHT_WASTELAND:"",           // 夜の荒野（闇属 アストラル）
-  KATANKO:"カタンコ",                   // カタンコ（闇属 CR）
-  KONTAKA:"コンタカ",                   // コンタカ（闇属 CR）
+  KATANKO:"",                   // カタンコ（闇属 CR）
+  KONTAKA:"",                   // コンタカ（闇属 CR）
   POTEWORM:"",                  // ポテワーム（闇属 CR）
   MAJU_TSUKIKAGE:"",            // 魔獣 ツキカゲ（闇属 CR）
   ANGEL_ALTAR:"",               // 天使の祭壇（光属 アストラル）
@@ -5566,23 +5566,23 @@ const CARD_FLAVOR={
   YOSAI_KUZUSHI:"",             // 要塞崩しの男（火属 CR）
   MAHOU_NO_KOBUSHI:"",          // 魔法の拳（火属 CR）
   GEIGEKI_MG:"",                // 迎撃マシンガン（火属 呪文）
-  CHIISAKI_TATE:"小さくても、守りは一級",             // 小さき盾（光属 CR）
+  CHIISAKI_TATE:"",             // 小さき盾（光属 CR）
   KAGOME:"",                    // 守り人 カゴメ（光属 CR）
   TEN_NO_SHOUSHU:"",            // 天の召集（光属 呪文）
-  SUPER_SOURYO:"心頭アルティ滅却すれば/nオーバーヒートをも涼し",              // スーパー僧侶（光属 CR）
-  TENKUTEI_DOMINION:"無敵の甲板は、全てを弾く。",         // 天空挺 ドミニオン（光属 CR）
-  CHRONOGEAR_HALBERD:"無敵の一斧は全てをかち割る。",        // クロノギア・ハルバード（火属 CR）
+  SUPER_SOURYO:"",              // スーパー僧侶（光属 CR）
+  TENKUTEI_DOMINION:"",         // 天空挺 ドミニオン（光属 CR）
+  CHRONOGEAR_HALBERD:"",        // クロノギア・ハルバード（火属 CR）
   BEETLE_BEAT:"",               // ビートルビート（木属 CR）
   JOUHARU:"",                   // 農耕巨人 ジョウハル（木属 CR）
   SPINAROSE:"",                 // 棘薔薇 スピナローズ（木属 CR）
   ROSARIO:"",                   // 薔薇騎士 ローザリオ（木属 CR）
-  CIRCLER:"清まれ！",                   // 清浄樹 サークラー（木属 CR）
+  CIRCLER:"",                   // 清浄樹 サークラー（木属 CR）
   DAITOUJU_TERA:"",             // 大闘樹 テーラ（木属 アストラル）
   WEATHERINGER:"",              // ウェザリンガー（闇属 CR）
-  CRISPER:"R to P!",                   // 切断魔獣 クリスパー（闇属 CR）
+  CRISPER:"",                   // 切断魔獣 クリスパー（闇属 CR）
   MATRAN:"",                    // 堕天使 マトラン（闇属 CR）
   FUNEN_GOMI:"",                // 腐粘ごみ（闇属 CR）
-  LUNAPRENA:"魔獣の遠吠えは、周囲を闇に染めた",                 // 大魔獣 ルナプレナ（闇属 CR）
+  LUNAPRENA:"",                 // 大魔獣 ルナプレナ（闇属 CR）
 };
 (function applyCardFlavor(){
   for(const id in CARD_FLAVOR){
@@ -14675,7 +14675,18 @@ function ensureAudio(){
   }catch(e){ console.warn("audio init",e); }
 }
 const _AUDIO_UNLOCK_EVS=["pointerdown","touchstart","touchend","click","keydown"];
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&AUDIO.ctx&&AUDIO.ctx.state!=="running"){ try{ AUDIO.ctx.resume(); }catch(e){} } });
+// ページを離れた（別のアプリ・タブ・画面ロック）時は、BGMを止める。戻ってきたら、続きから再開する
+function _audioHide(){
+  try{ [0,1].forEach(i=>{ const e=_bgmElAt(i); if(e&&!e.paused){ e._hidePaused=true; e.pause(); } }); }catch(e){}
+  try{ if(AUDIO.ctx&&AUDIO.ctx.state==="running") AUDIO.ctx.suspend(); }catch(e){}
+}
+function _audioShow(){
+  try{ if(AUDIO.ctx&&AUDIO.ctx.state!=="running") AUDIO.ctx.resume(); }catch(e){}
+  try{ [0,1].forEach(i=>{ const e=_bgmElAt(i); if(e&&e._hidePaused){ e._hidePaused=false; const pr=e.play(); if(pr&&pr.catch) pr.catch(()=>{}); } }); }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) _audioHide(); else _audioShow(); });
+window.addEventListener("pagehide",_audioHide);
+window.addEventListener("pageshow",()=>{ if(!document.hidden) _audioShow(); });
 if(!AUDIO_DISABLED) _AUDIO_UNLOCK_EVS.forEach(ev=>document.addEventListener(ev,ensureAudio,{passive:true,capture:true}));
 
 // 効果音ファイルは、ページを開いた時に先読みし（音を鳴らす準備ができていなくてもよい）、準備ができたらデコードする
